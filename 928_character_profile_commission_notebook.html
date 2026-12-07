@@ -1,0 +1,2580 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>928 — Character Profile Notebook</title>
+
+  <!-- Google Fonts: Multiple Thai & Editorial Fonts for Spine Customization -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Charm:wght@400;700&family=IBM+Plex+Mono:wght@500;600;700&family=K2D:wght@500;600;700&family=Mali:wght@500;600;700&family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Anuphan"', '"Sarabun"', 'sans-serif'],
+            display: ['"Prompt"', '"Anuphan"', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS — Mascot Inspired Palette
+       Deep Navy (#1e2640), Periwinkle (#8ea8e6), Soft Lavender (#b794f4),
+       Clip Pink (#f48fb1), Crisp Paper (#fbfcff), Cozy Wood (#7c5c46 / #5a3f2d)
+       ===================================================================== */
+    :root {
+      --navy-deep: #1e2640;
+      --navy-mid: #2a3558;
+      --periwinkle: #8ea8e6;
+      --lavender: #b794f4;
+      --pink-clip: #f48fb1;
+      --paper-white: #fbfcff;
+    }
+
+    [data-theme="light"] {
+      --desk-bg: #e5edf9;
+      --desk-grid: rgba(30, 38, 64, 0.05);
+      --page-bg: #fbfcff;
+      --page-dot: rgba(142, 168, 230, 0.34);
+      --margin-line: rgba(244, 143, 177, 0.45);
+      --ring-hole: #d3ddf2;
+      --ring-metal-1: #4b587d;
+      --ring-metal-2: #a5b9e6;
+      --card-bg: #ffffff;
+      --card-subtle: #f2f6fe;
+      --border-soft: #dce5f7;
+      --border-strong: #c0d0ef;
+      --ink-primary: #1e2640;
+      --ink-secondary: #49567a;
+      --ink-muted: #7f8db2;
+      --wood-frame: #6b4e3b;
+      --wood-plank-top: #8f6b53;
+      --wood-plank-mid: #7c5c46;
+      --wood-plank-bot: #5a3f2d;
+      --shelf-cavity: #efe8df;
+      --hl-blue: rgba(142, 168, 230, 0.34);
+      --hl-lavender: rgba(183, 148, 244, 0.32);
+      --hl-pink: rgba(244, 143, 177, 0.32);
+      --book-shadow:
+        4px 4px 0 0 #edf2fb,
+        5px 5px 0 0 #d1ddf3,
+        8px 8px 0 0 #e3ebf9,
+        9px 9px 0 0 #c1d1ee,
+        14px 20px 38px -10px rgba(30, 38, 64, 0.25);
+    }
+
+    [data-theme="dark"] {
+      --desk-bg: #0f1322;
+      --desk-grid: rgba(142, 168, 230, 0.055);
+      --page-bg: #181f36;
+      --page-dot: rgba(142, 168, 230, 0.2);
+      --margin-line: rgba(244, 143, 177, 0.3);
+      --ring-hole: #0d111e;
+      --ring-metal-1: #5a6b96;
+      --ring-metal-2: #a9bde8;
+      --card-bg: #212a46;
+      --card-subtle: #1b223a;
+      --border-soft: #2e3a5e;
+      --border-strong: #435487;
+      --ink-primary: #f2f5ff;
+      --ink-secondary: #c5d1ec;
+      --ink-muted: #8a99bf;
+      --wood-frame: #463226;
+      --wood-plank-top: #634837;
+      --wood-plank-mid: #4f382a;
+      --wood-plank-bot: #33231a;
+      --shelf-cavity: #14192b;
+      --hl-blue: rgba(142, 168, 230, 0.26);
+      --hl-lavender: rgba(183, 148, 244, 0.26);
+      --hl-pink: rgba(244, 143, 177, 0.24);
+      --book-shadow:
+        4px 4px 0 0 #13182a,
+        5px 5px 0 0 #263152,
+        8px 8px 0 0 #0f1423,
+        9px 9px 0 0 #1f2845,
+        16px 24px 44px -8px rgba(2, 4, 12, 0.78);
+    }
+
+    * { -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Anuphan', 'Sarabun', sans-serif;
+      background-color: var(--desk-bg);
+      background-image:
+        linear-gradient(to right, var(--desk-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--desk-grid) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink-primary);
+      transition: background-color 0.3s ease, color 0.25s ease;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* =====================================================================
+       2. NOTEBOOK STAGE & STRICT Z-INDEX TAB LAYERING
+       - Cover mode: centered closed hardcover (max-width 440px on PC)
+       - Open mode: wider open notebook (max-width 780px on PC)
+       - Inactive tabs (z-index: 5) sit strictly BEHIND .notebook-frame (z-index: 20)
+       - Only the ACTIVE tab elevates to z-index: 30
+       ===================================================================== */
+    .notebook-stage {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      padding-top: 38px;
+      padding-right: 34px;
+      position: relative;
+      transition: max-width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 768px) {
+      .notebook-stage.is-open {
+        max-width: 780px;
+        padding-right: 42px;
+      }
+    }
+
+    .notebook-assembly {
+      position: relative;
+      isolation: isolate;
+    }
+
+    .notebook-frame {
+      position: relative;
+      z-index: 20;
+      border-radius: 10px 18px 18px 10px;
+      box-shadow: var(--book-shadow);
+      overflow: hidden;
+      background-color: var(--page-bg);
+      border: 1px solid var(--border-soft);
+      min-height: 550px;
+      transition: background-color 0.3s ease, border-color 0.25s ease;
+    }
+
+    /* TOP 2 STICKY INDEX TABS */
+    .top-tabs-rail {
+      position: absolute;
+      bottom: calc(100% - 10px);
+      left: 20px;
+      right: 20px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .top-tab {
+      pointer-events: auto;
+      position: relative;
+      z-index: 5; /* Strictly BEHIND notebook cover/frame when inactive */
+      border-radius: 10px 10px 0 0;
+      font-weight: 600;
+      font-size: 12px;
+      padding: 7px 16px 14px 16px;
+      transform: translateY(7px);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      border-bottom: none;
+      box-shadow: inset 0 -10px 10px -6px rgba(30, 38, 64, 0.36), 0 -2px 6px rgba(30, 38, 64, 0.12);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .top-tab::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      border-radius: 9px 9px 0 0;
+      background-color: var(--tab-accent);
+    }
+
+    .top-tab:hover:not(.is-active) { transform: translateY(3px); }
+
+    .top-tab.is-active {
+      z-index: 30;
+      transform: translateY(-2px);
+      padding-bottom: 16px;
+      box-shadow: 0 -4px 12px rgba(30, 38, 64, 0.18);
+    }
+
+    .tab-cover { --tab-accent: #4b5c8a; background-color: #f3ede3; color: #1e2640; }
+    .tab-queue { --tab-accent: #5e81df; background-color: #a8c0f2; color: #162142; }
+
+    /* RIGHT EDGE 3 VERTICAL STICKY INDEX TABS */
+    .right-tabs-rail {
+      position: absolute;
+      top: 48px;
+      left: calc(100% - 10px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .right-tab {
+      pointer-events: auto;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      position: relative;
+      z-index: 5; /* Strictly BEHIND notebook cover/frame when inactive */
+      border-radius: 0 10px 10px 0;
+      padding: 13px 7px 13px 15px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      border-left: none;
+      transform: translateX(-7px);
+      box-shadow: inset 10px 0 10px -6px rgba(30, 38, 64, 0.36), 2px 2px 6px rgba(30, 38, 64, 0.12);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+      cursor: pointer;
+    }
+
+    @media (min-width: 768px) {
+      .right-tab { padding: 15px 9px 15px 17px; font-size: 12px; }
+    }
+
+    .right-tab::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0; right: 0;
+      width: 4px;
+      border-radius: 0 9px 9px 0;
+      background-color: var(--tab-accent);
+    }
+
+    .right-tab:hover:not(.is-active) { transform: translateX(-3px); }
+
+    .right-tab.is-active {
+      z-index: 30;
+      transform: translateX(4px);
+      box-shadow: 4px 3px 14px rgba(30, 38, 64, 0.2);
+    }
+
+    .tab-samples { --tab-accent: #8d6de0; background-color: #ccb7f5; color: #241647; }
+    .tab-tos     { --tab-accent: #de6ca7; background-color: #f6b6d8; color: #491532; }
+    .tab-contact { --tab-accent: #4c9ac5; background-color: #a1d4f0; color: #102d40; }
+
+    /* =====================================================================
+       3. PAGE TRANSITIONS, HARDCOVER & DOT-GRID PAPER
+       ===================================================================== */
+    .notebook-page {
+      display: none;
+      position: relative;
+      min-height: 550px;
+      flex-direction: column;
+    }
+
+    .notebook-page.is-active {
+      display: flex;
+      animation: pageReveal 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes pageReveal {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-cover {
+      background-color: var(--navy-deep);
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(145deg, rgba(142, 168, 230, 0.14) 0%, transparent 50%, rgba(183, 148, 244, 0.12) 100%);
+      background-size: 10px 10px, 100% 100%;
+    }
+
+    .cover-spine-groove {
+      position: absolute;
+      top: 0; bottom: 0; left: 22px;
+      width: 2px;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.1));
+      pointer-events: none;
+    }
+
+    .cover-stitched-frame {
+      border: 1.5px dashed rgba(201, 216, 248, 0.22);
+      border-radius: 10px 14px 14px 10px;
+    }
+
+    .page-paper {
+      background-color: var(--page-bg);
+      background-image: radial-gradient(var(--page-dot) 1.25px, transparent 1.25px);
+      background-size: 18px 18px;
+    }
+
+    .notebook-margin-line {
+      position: absolute;
+      top: 0; bottom: 0; left: 26px;
+      width: 1.5px;
+      background-color: var(--margin-line);
+      pointer-events: none;
+    }
+
+    @media (min-width: 640px) {
+      .notebook-margin-line { left: 34px; }
+    }
+
+    .binder-ring {
+      width: 12px; height: 12px;
+      border-radius: 9999px;
+      background-color: var(--ring-hole);
+      box-shadow: inset 1.5px 1.5px 3px rgba(0, 0, 0, 0.24);
+      position: relative;
+    }
+
+    .binder-ring::before {
+      content: "";
+      position: absolute;
+      left: -10px; top: 3px;
+      width: 16px; height: 5.5px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, var(--ring-metal-2) 0%, var(--ring-metal-1) 100%);
+    }
+
+    /* =====================================================================
+       4. REALISTIC COZY BOOKCASE — EXACTLY 10 BOOKS PER SHELF ROW
+       - Strictly flex-wrap: nowrap so books NEVER break into 2 rows inside 1 shelf
+       - Cozy wooden side frames + wooden shelf plank with cast shadow
+       ===================================================================== */
+    .bookcase-frame {
+      border-left: 7px solid var(--wood-frame);
+      border-right: 7px solid var(--wood-frame);
+      border-top: 6px solid var(--wood-frame);
+      border-radius: 10px 10px 8px 8px;
+      background-color: var(--shelf-cavity);
+      overflow: hidden;
+      box-shadow: inset 0 8px 18px rgba(30, 20, 12, 0.14), 0 6px 18px -6px rgba(30, 38, 64, 0.2);
+    }
+
+    .shelf-unit {
+      position: relative;
+    }
+
+    .shelf-books-row {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: flex-end;
+      gap: 2px;
+      overflow-x: auto;
+      padding: 16px 6px 0 6px;
+      min-height: 196px;
+      background: linear-gradient(180deg, rgba(30, 20, 12, 0.08) 0%, transparent 26%);
+    }
+
+    .shelf-plank {
+      height: 15px;
+      width: 100%;
+      background: linear-gradient(180deg, var(--wood-plank-top) 0%, var(--wood-plank-mid) 48%, var(--wood-plank-bot) 100%);
+      box-shadow: 0 6px 12px -2px rgba(20, 12, 6, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Book Spine — tightly shoulder-to-shoulder, 10 fit across a shelf */
+    .book-spine {
+      flex: 0 0 calc((100% - 18px) / 10);
+      min-width: 28px;
+      max-width: 66px;
+      position: relative;
+      border-radius: 4px 4px 1px 1px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 2px 6px 2px;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, opacity 0.2s ease;
+      box-shadow:
+        inset 3px 0 5px rgba(255, 255, 255, 0.22),
+        inset -3px 0 6px rgba(0, 0, 0, 0.22),
+        1px 0 3px rgba(0, 0, 0, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-bottom: none;
+      user-select: none;
+    }
+
+    /* Subtle realistic gold/white bookbind bands */
+    .book-spine::before,
+    .book-spine::after {
+      content: "";
+      position: absolute;
+      left: 3px; right: 3px;
+      height: 1.5px;
+      background-color: rgba(255, 255, 255, 0.26);
+      pointer-events: none;
+    }
+    .book-spine::before { top: 24px; }
+    .book-spine::after  { bottom: 18px; }
+
+    .book-spine:hover,
+    .book-spine:focus-visible {
+      transform: translateY(-6px);
+      z-index: 5;
+      box-shadow:
+        inset 3px 0 5px rgba(255, 255, 255, 0.32),
+        inset -3px 0 6px rgba(0, 0, 0, 0.22),
+        0 8px 16px -4px rgba(30, 38, 64, 0.35);
+      outline: none;
+    }
+
+    .book-spine.is-dimmed {
+      opacity: 0.2;
+      transform: scale(0.97);
+    }
+
+    .spine-title {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.08;
+      max-height: 114px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+
+    @media (min-width: 768px) {
+      .spine-title { font-size: 12px; max-height: 124px; }
+    }
+
+    /* =====================================================================
+       5. CARDS, HIGHLIGHTERS, STEPPER & ADMIN DRAG
+       ===================================================================== */
+    .paper-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 3px 10px -4px rgba(30, 38, 64, 0.08);
+    }
+
+    .paper-subtle {
+      background-color: var(--card-subtle);
+      border: 1px solid var(--border-soft);
+    }
+
+    .hl-blue     { background: linear-gradient(180deg, transparent 52%, var(--hl-blue) 52%); padding: 0 4px; border-radius: 3px; }
+    .hl-lavender { background: linear-gradient(180deg, transparent 52%, var(--hl-lavender) 52%); padding: 0 4px; border-radius: 3px; }
+    .hl-pink     { background: linear-gradient(180deg, transparent 52%, var(--hl-pink) 52%); padding: 0 4px; border-radius: 3px; }
+
+    @keyframes stepPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(183, 148, 244, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(183, 148, 244, 0); }
+    }
+    .step-pulse { animation: stepPulse 1.8s infinite; }
+
+    .admin-book-row.is-dragging { opacity: 0.4; border-style: dashed; }
+    .admin-book-row.is-drag-over { box-shadow: 0 0 0 2px #8ea8e6; }
+  </style>
+</head>
+
+<body class="antialiased selection:bg-[#b794f4]/35 flex flex-col justify-center min-h-screen py-5 px-2.5 sm:px-5">
+
+  <!-- ===================================================================
+       DISCREET CORNER CONTROLS (Theme Top-Right, Owner Lock Bottom-Right)
+       =================================================================== -->
+  <div class="fixed top-3.5 right-3.5 z-40 flex items-center gap-2">
+    <button
+      id="adminQuickBarBtn"
+      type="button"
+      class="hidden h-9 px-3 rounded-full text-xs font-semibold text-white bg-[#1e2640] hover:bg-[#2a3558] border border-white/15 shadow-lg transition active:scale-95 cursor-pointer flex items-center gap-1.5"
+      title="เปิดหลังบ้าน"
+    >
+      <span>⚙️</span>
+      <span class="hidden sm:inline">หลังบ้าน</span>
+    </button>
+
+    <button
+      id="themeToggleBtn"
+      type="button"
+      class="w-9 h-9 rounded-full border shadow-md flex items-center justify-center text-sm transition active:scale-95 cursor-pointer"
+      style="background-color: var(--card-bg); border-color: var(--border-soft);"
+      aria-label="สลับโหมดสี"
+      title="สลับโหมดกระดาษสว่าง / โทนมืด"
+    >
+      <span id="themeIcon">☀️</span>
+    </button>
+  </div>
+
+  <!-- Discreet Floating Owner Lock Button -->
+  <button
+    id="ownerLockBtn"
+    type="button"
+    class="fixed bottom-4 right-4 z-40 w-10 h-10 rounded-full border shadow-lg flex items-center justify-center text-sm transition hover:scale-105 active:scale-95 cursor-pointer"
+    style="background-color: var(--card-bg); border-color: var(--border-soft); color: var(--ink-muted);"
+    aria-label="ระบบหลังบ้านเจ้าของร้าน"
+    title="ระบบหลังบ้าน (928)"
+  >
+    <span id="ownerLockIcon">🔒</span>
+  </button>
+
+  <!-- ===================================================================
+       MAIN PHYSICAL NOTEBOOK STAGE (TAB-SWITCHED PAGES)
+       =================================================================== -->
+  <main class="w-full flex flex-col items-center justify-center my-auto">
+    <div id="notebookStage" class="notebook-stage">
+      <div class="notebook-assembly">
+
+        <!-- TOP 2 STICKY INDEX TABS -->
+        <nav class="top-tabs-rail" aria-label="แท็บด้านบน">
+          <button type="button" data-page-target="cover" class="top-tab tab-cover is-active">หน้าปก</button>
+          <button type="button" data-page-target="queue" class="top-tab tab-queue">คิว &amp; เรท</button>
+        </nav>
+
+        <!-- RIGHT EDGE 3 VERTICAL STICKY INDEX TABS -->
+        <nav class="right-tabs-rail" aria-label="แท็บด้านขวา">
+          <button type="button" data-page-target="samples" class="right-tab tab-samples">ตัวอย่างงาน</button>
+          <button type="button" data-page-target="tos" class="right-tab tab-tos">ข้อตกลง</button>
+          <button type="button" data-page-target="contact" class="right-tab tab-contact">ติดต่อ</button>
+        </nav>
+
+        <!-- NOTEBOOK FRAME (z-index: 20 — always above inactive tabs) -->
+        <div class="notebook-frame">
+
+          <!-- ===========================================================
+               PAGE 1: หน้าปก (MINIMALIST HARDCOVER — NO CREDITS/TEXT)
+               =========================================================== -->
+          <section id="page-cover" class="notebook-page page-cover is-active p-4 sm:p-6" aria-label="หน้าปก">
+            <div class="cover-spine-groove" aria-hidden="true"></div>
+
+            <div class="cover-stitched-frame flex-1 ml-4 sm:ml-6 flex flex-col items-center justify-center p-6">
+              <button
+                id="coverEnterBtn"
+                type="button"
+                class="group flex flex-col items-center focus:outline-none cursor-pointer"
+                aria-label="เปิดสมุดไปยังหน้าคิวและเรท"
+              >
+                <!-- Crisp White Circular Logo Frame -->
+                <div class="w-44 h-44 sm:w-48 sm:h-48 rounded-full bg-[#fbfcff] p-2.5 shadow-[0_14px_32px_rgba(0,0,0,0.42)] ring-4 ring-white/15 flex items-center justify-center overflow-hidden transition duration-300 group-hover:scale-[1.03]">
+                  <svg id="defaultCoverLogoSvg" class="w-full h-full" viewBox="0 0 200 200" fill="none">
+                    <defs>
+                      <path id="coverArcTop" d="M 30,100 A 70,70 0 1,1 170,100" />
+                      <path id="coverArcBottom" d="M 170,100 A 70,70 0 1,1 30,100" />
+                    </defs>
+                    <circle cx="100" cy="100" r="93" stroke="#8ea8e6" stroke-width="2.5" />
+                    <circle cx="100" cy="100" r="85" stroke="#b794f4" stroke-width="1.2" stroke-dasharray="4 4" />
+                    <circle cx="100" cy="100" r="56" fill="#8ea8e6" />
+                    <text fill="#3b4d82" font-size="11" font-weight="700" font-family="IBM Plex Mono, monospace" letter-spacing="3">
+                      <textPath href="#coverArcTop" startOffset="50%" text-anchor="middle">✦ 928 • DOSSIER ✦</textPath>
+                    </text>
+                    <text fill="#8a6bd6" font-size="10.5" font-weight="700" font-family="IBM Plex Mono, monospace" letter-spacing="2.5">
+                      <textPath href="#coverArcBottom" startOffset="50%" text-anchor="middle">OC PROFILE • CMS</textPath>
+                    </text>
+                    <path d="M74 115C66 115 61 109 62 102C63 96 68 92 74 92C77 83 86 77 96 78C104 79 111 84 114 91C116 90 119 90 122 91C129 93 133 100 131 107C129 112 124 115 118 115H74Z" fill="#fbfcff" />
+                    <circle cx="88" cy="102" r="2.6" fill="#1e2640" />
+                    <circle cx="107" cy="102" r="2.6" fill="#1e2640" />
+                    <ellipse cx="97.5" cy="105.5" rx="4.2" ry="2.4" fill="#f48fb1" />
+                    <path d="M98 58L100.5 64.5L107 67L100.5 69.5L98 76L95.5 69.5L89 67L95.5 64.5L98 58Z" fill="#f48fb1" />
+                    <circle cx="72" cy="75" r="2.8" fill="#fbfcff" opacity="0.88" />
+                    <circle cx="127" cy="77" r="2.4" fill="#fbfcff" opacity="0.88" />
+                  </svg>
+                  <img id="customCoverLogoImg" src="" alt="928" class="hidden w-full h-full object-cover rounded-full" />
+                </div>
+
+                <!-- Clean White Pill Badge "928" -->
+                <div class="mt-6 px-9 py-2 rounded-full bg-[#fbfcff] text-[#1e2640] shadow-lg transition duration-300 group-hover:scale-105">
+                  <span class="font-display text-2xl font-bold tracking-[0.16em]">928</span>
+                </div>
+              </button>
+            </div>
+          </section>
+
+          <!-- ===========================================================
+               PAGE 2: คิว & เรท (10-PER-SHELF BOOKCASE + CLICKABLE RATES)
+               =========================================================== -->
+          <section id="page-queue" class="notebook-page page-paper" aria-label="คิวและเรท">
+            <div class="notebook-margin-line" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute left-1.5 sm:left-2 top-8 bottom-8 flex flex-col justify-between z-10" aria-hidden="true">
+              <span class="binder-ring"></span><span class="binder-ring"></span><span class="binder-ring"></span>
+              <span class="binder-ring"></span><span class="binder-ring"></span><span class="binder-ring"></span>
+              <span class="binder-ring"></span>
+            </div>
+
+            <div class="pl-8 sm:pl-12 pr-3.5 sm:pr-6 py-5 sm:py-6 flex-1 flex flex-col gap-5">
+              <!-- Minimal Search Input -->
+              <div class="relative flex items-center">
+                <svg class="w-4 h-4 absolute left-3.5 pointer-events-none" style="color: var(--ink-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input
+                  id="queueSearchInput"
+                  type="text"
+                  placeholder="ค้นหาชื่อ..."
+                  class="paper-card w-full pl-10 pr-9 py-2.5 rounded-xl text-[13px] transition focus:outline-none focus:ring-2 focus:ring-[#8ea8e6]/60"
+                  style="color: var(--ink-primary);"
+                />
+                <button
+                  id="clearSearchBtn"
+                  type="button"
+                  class="hidden absolute right-2.5 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold cursor-pointer"
+                  style="background-color: var(--card-subtle); color: var(--ink-muted);"
+                  aria-label="ล้างคำค้นหา"
+                >×</button>
+              </div>
+
+              <!-- Multi-Tier Cozy Bookcase (Auto-chunked: EXACTLY 10 books per shelf) -->
+              <div id="bookcaseContainer" class="bookcase-frame"></div>
+
+              <!-- Minimal Rates Grid (2x2 on mobile, 4 columns on PC) -->
+              <div id="ratesGridEl" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1"></div>
+            </div>
+          </section>
+
+          <!-- ===========================================================
+               PAGE 3: ตัวอย่างงาน (ALL WORK SAMPLES GALLERY)
+               =========================================================== -->
+          <section id="page-samples" class="notebook-page page-paper" aria-label="ตัวอย่างงาน">
+            <div class="notebook-margin-line" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute left-1.5 sm:left-2 top-8 bottom-8 flex flex-col justify-between z-10" aria-hidden="true">
+              <span class="binder-ring"></span><span class="binder-ring"></span><span class="binder-ring"></span>
+              <span class="binder-ring"></span><span class="binder-ring"></span><span class="binder-ring"></span>
+              <span class="binder-ring"></span>
+            </div>
+
+            <div class="pl-8 sm:pl-12 pr-4 sm:pr-7 py-5 sm:py-7 flex-1 flex flex-col gap-4">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" data-sample-filter="all" class="sample-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">ทั้งหมด</button>
+                <button type="button" data-sample-filter="1" class="sample-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">✦ T1</button>
+                <button type="button" data-sample-filter="2" class="sample-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">◈ T2</button>
+                <button type="button" data-sample-filter="3" class="sample-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">❖ T3</button>
+                <button type="button" data-sample-filter="4" class="sample-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">✿ T4</button>
+              </div>
+
+              <div id="samplesGridEl" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+            </div>
+          </section>
+
+          <!-- ===========================================================
+               PAGE 4: ข้อตกลง (TOS / INFO WITH MILDLINER HIGHLIGHTERS)
+               =========================================================== -->
+          <section id="page-tos" class="notebook-page page-paper" aria-label="ข้อตกลง">
+            <div class="notebook-margin-line" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute left-1.5 sm:left-2 top-8 bottom-8 flex flex-col justify-between z-10" aria-hidden="true">
+              <span class="binder-ring"></span><span class="binder-ring"></span><span class="binder-ring"></span>
+              <span class="binder-ring"></span><span class="binder-ring"></span><span class="binder-ring"></span>
+              <span class="binder-ring"></span>
+            </div>
+
+            <div id="tosContentEl" class="pl-8 sm:pl-12 pr-4 sm:pr-7 py-6 sm:py-7 flex-1 flex flex-col gap-4 text-[13px] leading-relaxed"></div>
+          </section>
+
+          <!-- ===========================================================
+               PAGE 5: ติดต่อ (4 CONTACT CARDS + EXCLUSIVE CREDITS)
+               =========================================================== -->
+          <section id="page-contact" class="notebook-page page-paper" aria-label="ติดต่อ">
+            <div class="notebook-margin-line" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute left-1.5 sm:left-2 top-8 bottom-8 flex flex-col justify-between z-10" aria-hidden="true">
+              <span class="binder-ring"></span><span class="binder-ring"></span><span class="binder-ring"></span>
+              <span class="binder-ring"></span><span class="binder-ring"></span><span class="binder-ring"></span>
+              <span class="binder-ring"></span>
+            </div>
+
+            <div class="pl-8 sm:pl-12 pr-4 sm:pr-7 py-6 sm:py-8 flex-1 flex flex-col justify-between gap-6">
+              <div id="contactGridEl" class="my-auto grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+              <!-- EXCLUSIVE CREDITS (ONLY ON CONTACT PAGE) -->
+              <footer class="pt-4 border-t border-dashed flex items-center justify-between text-[11px] font-mono" style="border-color: var(--border-strong); color: var(--ink-muted);">
+                <span>Writer : <strong style="color: var(--ink-primary);">928</strong></span>
+                <span>Web : <strong style="color: #d972ac;">b1ue</strong></span>
+              </footer>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================
+       MODAL 1: BOOK DETAIL POPUP (ONLY Customer Name + 4-Step Stepper)
+       =================================================================== -->
+  <div id="queueDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
+    <div class="paper-card w-full max-w-[440px] rounded-2xl p-5 sm:p-6 relative shadow-2xl">
+      <div class="flex items-center justify-between gap-2 mb-6">
+        <h3 id="modalQueueClientName" class="font-display text-base sm:text-lg font-bold truncate" style="color: var(--ink-primary);"></h3>
+        <button id="closeQueueDetailBtn" type="button" class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold cursor-pointer shrink-0" style="background-color: var(--card-subtle); color: var(--ink-muted);" aria-label="ปิด">×</button>
+      </div>
+
+      <!-- 4-Step Horizontal Progress Stepper -->
+      <div id="modalQueueStepper" class="pb-1"></div>
+
+      <!-- Subtle Admin Quick Controls (Visible ONLY when logged in as Owner) -->
+      <div id="modalAdminQuickBar" class="hidden mt-5 pt-4 border-t border-dashed space-y-2.5" style="border-color: var(--border-soft);">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold" style="color: var(--ink-muted);">สถานะ (0–4):</span>
+          <div id="modalQuickStepBtns" class="flex items-center gap-1"></div>
+        </div>
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1">
+            <button id="modalMoveLeftBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer" style="background-color: var(--card-subtle); border-color: var(--border-strong); color: var(--ink-primary);">◀ ซ้าย</button>
+            <button id="modalMoveRightBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer" style="background-color: var(--card-subtle); border-color: var(--border-strong); color: var(--ink-primary);">ขวา ▶</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="modalQuickEditBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-white bg-[#5e81df] hover:bg-[#4c6fd1] cursor-pointer">แก้ไข</button>
+            <button id="modalQuickDeleteBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-rose-500 hover:bg-rose-500/25 cursor-pointer">ลบ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 2: TEMPLATE RATE DETAIL MODAL
+       =================================================================== -->
+  <div id="rateDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
+    <div class="paper-card w-full max-w-[460px] rounded-2xl overflow-hidden relative shadow-2xl">
+      <button id="closeRateDetailBtn" type="button" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold bg-black/45 text-white hover:bg-black/65 cursor-pointer" aria-label="ปิด">×</button>
+
+      <div id="rateModalPreview" class="aspect-[16/9] w-full border-b overflow-hidden" style="border-color: var(--border-soft); background-color: var(--card-subtle);"></div>
+
+      <div class="p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="rateModalTitle" class="font-display text-base font-bold" style="color: var(--ink-primary);"></h3>
+          <span id="rateModalPrice" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg" style="background-color: var(--hl-lavender); color: var(--ink-primary);"></span>
+        </div>
+        <div id="rateModalWordBadge" class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-semibold" style="background-color: var(--hl-blue); color: var(--ink-primary);"></div>
+        <p id="rateModalDesc" class="text-[13px] leading-relaxed whitespace-pre-line" style="color: var(--ink-secondary);"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 3: SAMPLE LIGHTBOX / WRITTEN EXCERPT READER
+       =================================================================== -->
+  <div id="sampleViewerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="relative w-full max-w-[660px] flex flex-col items-center">
+      <button id="closeSampleViewerBtn" type="button" class="self-end mb-2 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold cursor-pointer">✕ ปิด</button>
+      <div id="sampleViewerBody" class="w-full flex items-center justify-center"></div>
+      <p id="sampleViewerCaption" class="mt-2.5 text-xs text-white/90 font-medium text-center"></p>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 4: OWNER LOGIN (PIN / FIREBASE EMAIL AUTH)
+       =================================================================== -->
+  <div id="ownerAuthModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+    <div class="paper-card w-full max-w-[390px] rounded-2xl p-5 sm:p-6 relative shadow-2xl space-y-4">
+      <button id="closeAuthModalBtn" type="button" class="absolute top-3.5 right-3.5 w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold cursor-pointer" style="background-color: var(--card-subtle); color: var(--ink-muted);">×</button>
+
+      <div>
+        <span class="font-mono text-[10px] tracking-widest uppercase" style="color: var(--ink-muted);">OWNER ACCESS • 928</span>
+        <h3 class="font-display text-lg font-bold mt-0.5" style="color: var(--ink-primary);">เข้าสู่ระบบหลังบ้าน</h3>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl paper-subtle">
+        <button id="authMethodPinBtn" type="button" class="py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-[#1e2640] text-white">รหัสผ่าน / PIN</button>
+        <button id="authMethodEmailBtn" type="button" class="py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer" style="color: var(--ink-secondary);">อีเมล Firebase</button>
+      </div>
+
+      <form id="pinAuthForm" class="space-y-3">
+        <p id="pinSetupNotice" class="hidden text-[11.5px] leading-relaxed p-2.5 rounded-xl paper-subtle" style="color: var(--ink-secondary);">
+          ✦ ใช้งานครั้งแรก: ตั้งรหัสผ่านหรือ PIN เจ้าของร้าน (อย่างน้อย 4 ตัว) เพื่อเปิดใช้งานระบบหลังบ้านได้เลยค่ะ
+        </p>
+        <div>
+          <label id="pinInputLabel" class="block text-[11.5px] font-semibold mb-1" style="color: var(--ink-secondary);">รหัสผ่านเจ้าของร้าน</label>
+          <input id="ownerPinInput" type="password" required minlength="4" placeholder="••••" class="paper-subtle w-full px-3.5 py-2.5 rounded-xl text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-[#8ea8e6]" style="color: var(--ink-primary);" />
+        </div>
+        <p id="pinAuthError" class="hidden text-[11.5px] text-rose-500 font-medium"></p>
+        <button id="pinSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-[#1e2640] hover:bg-[#2a3558] transition cursor-pointer">
+          เข้าสู่ระบบ
+        </button>
+      </form>
+
+      <form id="emailAuthForm" class="hidden space-y-3">
+        <div class="flex gap-3 text-[11.5px]">
+          <label class="flex items-center gap-1.5 cursor-pointer" style="color: var(--ink-secondary);">
+            <input type="radio" name="emailMode" value="login" checked /> เข้าสู่ระบบ
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer" style="color: var(--ink-secondary);">
+            <input type="radio" name="emailMode" value="setup" /> สมัครครั้งแรก
+          </label>
+        </div>
+        <input id="authEmailInput" type="email" required placeholder="อีเมลเจ้าของร้าน" class="paper-subtle w-full px-3 py-2 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#8ea8e6]" style="color: var(--ink-primary);" />
+        <input id="authPasswordInput" type="password" required minlength="6" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)" class="paper-subtle w-full px-3 py-2 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#8ea8e6]" style="color: var(--ink-primary);" />
+        <p id="emailAuthError" class="hidden text-[11.5px] text-rose-500 font-medium"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-[#1e2640] hover:bg-[#2a3558] transition cursor-pointer">
+          ยืนยันด้วยอีเมล
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       ADMIN DRAWER (3 TABS: จัดการชั้นหนังสือ, เรท & ตัวอย่างงาน, ตั้งค่าร้าน & ติดต่อ)
+       =================================================================== -->
+  <div id="adminDrawerBackdrop" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs justify-end">
+    <aside class="paper-card w-full max-w-[500px] h-full flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b flex items-center justify-between gap-2" style="border-color: var(--border-soft); background-color: var(--card-subtle);">
+        <div>
+          <span class="font-mono text-[10px] tracking-widest uppercase" style="color: var(--ink-muted);">ADMIN • 928</span>
+          <h3 class="font-display text-base font-bold" style="color: var(--ink-primary);">จัดการหลังบ้าน</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="ownerLogoutBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-rose-500 hover:bg-rose-500/25 cursor-pointer">ออกจากระบบ</button>
+          <button id="closeAdminDrawerBtn" type="button" class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold cursor-pointer" style="background-color: var(--card-bg); color: var(--ink-muted);">×</button>
+        </div>
+      </div>
+
+      <!-- 3 Admin Tabs -->
+      <div class="grid grid-cols-3 gap-1 p-2 border-b text-[11px] font-semibold" style="border-color: var(--border-soft);">
+        <button type="button" data-admin-tab="bookshelf" class="admin-tab-btn py-2 rounded-lg cursor-pointer bg-[#1e2640] text-white">จัดการชั้นหนังสือ</button>
+        <button type="button" data-admin-tab="rates" class="admin-tab-btn py-2 rounded-lg cursor-pointer" style="color: var(--ink-secondary);">เรท &amp; ตัวอย่างงาน</button>
+        <button type="button" data-admin-tab="settings" class="admin-tab-btn py-2 rounded-lg cursor-pointer" style="color: var(--ink-secondary);">ตั้งค่าร้าน &amp; ติดต่อ</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+
+        <!-- =============================================================
+             ADMIN TAB 1: จัดการชั้นหนังสือ (Add, Edit, Font, Color, Reorder, Status, Delete)
+             ============================================================= -->
+        <div id="adminPanel-bookshelf" class="admin-panel space-y-4">
+          <form id="adminBookForm" class="paper-subtle rounded-2xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <p id="bookFormHeading" class="text-xs font-bold" style="color: var(--ink-primary);">＋ เพิ่มหนังสือใหม่ขึ้นชั้น</p>
+              <button id="cancelEditBookBtn" type="button" class="hidden text-[11px] font-semibold text-rose-500 cursor-pointer">ยกเลิก</button>
+            </div>
+            <input type="hidden" id="editingBookId" value="" />
+
+            <input
+              id="adminBookName"
+              type="text"
+              required
+              placeholder="ชื่อลูกค้า / คำบนสันปก (เช่น คุณ A (OC: Lumi))"
+              class="paper-card w-full px-3 py-2 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#8ea8e6]"
+              style="color: var(--ink-primary);"
+            />
+
+            <div class="grid grid-cols-2 gap-2">
+              <select id="adminBookTemplate" class="paper-card px-2.5 py-2 rounded-xl text-xs" style="color: var(--ink-primary);">
+                <option value="1">✦ T1</option>
+                <option value="2">◈ T2</option>
+                <option value="3">❖ T3</option>
+                <option value="4">✿ T4</option>
+              </select>
+
+              <select id="adminBookFont" class="paper-card px-2.5 py-2 rounded-xl text-xs" style="color: var(--ink-primary);">
+                <option value="Anuphan">ฟอนต์: Anuphan</option>
+                <option value="Sarabun">ฟอนต์: Sarabun</option>
+                <option value="Prompt">ฟอนต์: Prompt</option>
+                <option value="Charm">ฟอนต์: Charm (ลายมือ)</option>
+                <option value="Mali">ฟอนต์: Mali (น่ารัก)</option>
+                <option value="K2D">ฟอนต์: K2D</option>
+                <option value="IBM Plex Mono">ฟอนต์: Mono</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <select id="adminBookHeight" class="paper-card px-2.5 py-2 rounded-xl text-xs" style="color: var(--ink-primary);">
+                <option value="156">ความสูง: สั้น (156px)</option>
+                <option value="170" selected>ความสูง: กลาง (170px)</option>
+                <option value="184">ความสูง: สูง (184px)</option>
+              </select>
+
+              <select id="adminBookStatus" class="paper-card px-2.5 py-2 rounded-xl text-xs" style="color: var(--ink-primary);">
+                <option value="0">ขั้น 0 : รอคิว</option>
+                <option value="1">ขั้น 1 : รับบรีฟ</option>
+                <option value="2">ขั้น 2 : วางโครง</option>
+                <option value="3">ขั้น 3 : เขียนเนื้อหา</option>
+                <option value="4">ขั้น 4 : เสร็จ/ส่งงาน</option>
+              </select>
+            </div>
+
+            <!-- Curated Spine Colors + Custom Color Picker -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <div class="flex items-center gap-1.5 flex-wrap" id="bookColorSwatches"></div>
+              <label class="flex items-center gap-1.5 text-[11px] cursor-pointer" style="color: var(--ink-secondary);">
+                <span>สีเอง</span>
+                <input id="adminCustomColor" type="color" value="#1e2640" class="w-6 h-6 rounded-md border-0 cursor-pointer bg-transparent" />
+              </label>
+            </div>
+
+            <button id="bookFormSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-[#5e81df] hover:bg-[#4c6fd1] transition cursor-pointer">
+              เพิ่มหนังสือลงชั้น
+            </button>
+          </form>
+
+          <!-- Visual List Grouped by Shelf (10 books per shelf) -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-bold" style="color: var(--ink-primary);">รายการหนังสือ (10 เล่ม / ชั้น • ลากสลับหรือกด ◀ ▶)</p>
+              <span id="adminBookCount" class="font-mono text-[10.5px]" style="color: var(--ink-muted);">0 เล่ม</span>
+            </div>
+            <div id="adminBookListEl" class="space-y-4"></div>
+          </div>
+        </div>
+
+        <!-- =============================================================
+             ADMIN TAB 2: เรท & ตัวอย่างงาน
+             ============================================================= -->
+        <div id="adminPanel-rates" class="admin-panel hidden space-y-5">
+          <div class="space-y-2.5">
+            <p class="text-xs font-bold" style="color: var(--ink-primary);">💰 แก้ไขเรทราคา &amp; รายละเอียดเทมเพลต (T1–T4)</p>
+            <div id="adminRatesEditorList" class="space-y-2.5"></div>
+            <button id="saveAllRatesBtn" type="button" class="w-full py-2 rounded-xl text-xs font-bold text-white bg-[#1e2640] hover:bg-[#2a3558] cursor-pointer">
+              บันทึกเรทราคาทั้งหมด
+            </button>
+          </div>
+
+          <hr style="border-color: var(--border-soft);" />
+
+          <form id="adminAddSampleForm" class="paper-subtle rounded-2xl p-3.5 space-y-2.5">
+            <p class="text-xs font-bold" style="color: var(--ink-primary);">＋ เพิ่มตัวอย่างงาน</p>
+            <input id="adminSTitle" type="text" required placeholder="ชื่อตัวอย่างงาน" class="paper-card w-full px-3 py-2 rounded-xl text-xs" style="color: var(--ink-primary);" />
+            <div class="grid grid-cols-2 gap-2">
+              <select id="adminSTemplate" class="paper-card px-2.5 py-2 rounded-xl text-xs" style="color: var(--ink-primary);">
+                <option value="1">✦ T1</option>
+                <option value="2">◈ T2</option>
+                <option value="3">❖ T3</option>
+                <option value="4">✿ T4</option>
+              </select>
+              <select id="adminSType" class="paper-card px-2.5 py-2 rounded-xl text-xs" style="color: var(--ink-primary);">
+                <option value="image">รูปภาพตัวอย่าง</option>
+                <option value="text">ข้อความตัวอย่างเขียน</option>
+              </select>
+            </div>
+            <div id="adminSImageWrap">
+              <input id="adminSFileInput" type="file" accept="image/*" class="text-[11px] w-full" />
+            </div>
+            <div id="adminSTextWrap" class="hidden">
+              <textarea id="adminSExcerpt" rows="4" placeholder="วางข้อความตัวอย่างประวัติตัวละคร..." class="paper-card w-full p-2.5 rounded-xl text-xs" style="color: var(--ink-primary);"></textarea>
+            </div>
+            <button type="submit" class="w-full py-2 rounded-xl text-xs font-bold text-white bg-[#8d6de0] hover:bg-[#7a58d1] cursor-pointer">
+              เพิ่มตัวอย่างงาน
+            </button>
+          </form>
+
+          <div id="adminSampleListEl" class="space-y-2"></div>
+        </div>
+
+        <!-- =============================================================
+             ADMIN TAB 3: ตั้งค่าร้าน & ติดต่อ
+             ============================================================= -->
+        <div id="adminPanel-settings" class="admin-panel hidden space-y-4">
+          <!-- Cover Logo -->
+          <div class="paper-subtle rounded-2xl p-3.5 space-y-2.5">
+            <p class="text-xs font-bold" style="color: var(--ink-primary);">🖼️ โลโก้วงกลมบนหน้าปกสมุด</p>
+            <input id="adminCoverLogoInput" type="file" accept="image/*" class="text-[11px] w-full" />
+            <button id="resetCoverLogoBtn" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer" style="background-color: var(--card-bg); border-color: var(--border-strong); color: var(--ink-secondary);">
+              ใช้ตรา 928 เริ่มต้น
+            </button>
+          </div>
+
+          <!-- Completed Step Symbol -->
+          <div class="paper-subtle rounded-2xl p-3.5 space-y-2.5">
+            <p class="text-xs font-bold" style="color: var(--ink-primary);">✦ สัญลักษณ์ร้านในขั้นตอนที่เสร็จแล้ว</p>
+            <div class="grid grid-cols-3 gap-1.5 text-[11px] font-semibold">
+              <button type="button" data-sym-mode="default" class="sym-mode-btn py-1.5 rounded-lg border cursor-pointer">ตรา 928</button>
+              <button type="button" data-sym-mode="text" class="sym-mode-btn py-1.5 rounded-lg border cursor-pointer">ข้อความ/อิโมจิ</button>
+              <button type="button" data-sym-mode="image" class="sym-mode-btn py-1.5 rounded-lg border cursor-pointer">รูปไอคอน</button>
+            </div>
+            <div id="symTextBox" class="hidden flex gap-2">
+              <input id="adminSymTextInput" type="text" maxlength="4" placeholder="928, ✦, ✿" class="paper-card flex-1 px-3 py-1.5 rounded-lg text-xs" style="color: var(--ink-primary);" />
+              <button id="saveSymTextBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#8d6de0] cursor-pointer">บันทึก</button>
+            </div>
+            <div id="symImgBox" class="hidden">
+              <input id="adminSymFileInput" type="file" accept="image/*" class="text-[11px] w-full" />
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <span class="text-[11px]" style="color: var(--ink-muted);">ตัวอย่าง:</span>
+              <div id="symLivePreview" class="w-8 h-8 rounded-full flex items-center justify-center bg-[#6e95e6] text-white overflow-hidden"></div>
+            </div>
+          </div>
+
+          <!-- Contact Channels -->
+          <form id="adminContactForm" class="paper-subtle rounded-2xl p-3.5 space-y-2.5">
+            <p class="text-xs font-bold" style="color: var(--ink-primary);">📬 ช่องทางติดต่อ (4 ช่องทาง)</p>
+            <input id="adminFb1Name" type="text" placeholder="Facebook (หลัก)" class="paper-card w-full px-3 py-2 rounded-xl text-xs" style="color: var(--ink-primary);" />
+            <input id="adminFb1Url" type="url" placeholder="ลิงก์ Facebook หลัก" class="paper-card w-full px-3 py-2 rounded-xl text-xs" style="color: var(--ink-primary);" />
+            <input id="adminFb2Name" type="text" placeholder="Facebook (สำรอง)" class="paper-card w-full px-3 py-2 rounded-xl text-xs" style="color: var(--ink-primary);" />
+            <input id="adminFb2Url" type="url" placeholder="ลิงก์ Facebook สำรอง" class="paper-card w-full px-3 py-2 rounded-xl text-xs" style="color: var(--ink-primary);" />
+            <input id="adminDiscordHandle" type="text" placeholder="Discord" class="paper-card w-full px-3 py-2 rounded-xl text-xs" style="color: var(--ink-primary);" />
+            <input id="adminEmailAddr" type="email" placeholder="Email" class="paper-card w-full px-3 py-2 rounded-xl text-xs" style="color: var(--ink-primary);" />
+            <button type="submit" class="w-full py-2 rounded-xl text-xs font-bold text-white bg-[#1e2640] hover:bg-[#2a3558] cursor-pointer">
+              บันทึกช่องทางติดต่อ
+            </button>
+          </form>
+
+          <!-- Edit TOS Notes -->
+          <form id="adminTosForm" class="paper-subtle rounded-2xl p-3.5 space-y-2.5">
+            <p class="text-xs font-bold" style="color: var(--ink-primary);">📝 แก้ไขข้อตกลงเพิ่มเติม (หน้า ข้อตกลง)</p>
+            <textarea id="adminTosExtraInput" rows="3" placeholder="หมายเหตุเพิ่มเติม..." class="paper-card w-full p-2.5 rounded-xl text-xs" style="color: var(--ink-primary);"></textarea>
+            <button type="submit" class="w-full py-2 rounded-xl text-xs font-bold text-white bg-[#5e81df] cursor-pointer">บันทึกหมายเหตุ</button>
+          </form>
+
+          <!-- Change Owner PIN -->
+          <form id="changePinForm" class="paper-subtle rounded-2xl p-3.5 space-y-2">
+            <p class="text-xs font-bold" style="color: var(--ink-primary);">🔑 เปลี่ยนรหัสผ่าน / PIN เจ้าของร้าน</p>
+            <div class="flex gap-2">
+              <input id="newOwnerPinInput" type="password" minlength="4" required placeholder="รหัสผ่านใหม่ (4+ ตัว)" class="paper-card flex-1 px-3 py-1.5 rounded-lg text-xs" style="color: var(--ink-primary);" />
+              <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#1e2640] cursor-pointer">เปลี่ยน</button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </aside>
+  </div>
+
+  <!-- ===================================================================
+       TOAST NOTIFICATION
+       =================================================================== -->
+  <div id="toastEl" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="px-4 py-2 rounded-xl text-xs font-medium shadow-xl border flex items-center gap-2 whitespace-nowrap" style="background-color: #1e2640; color: #fbfcff; border-color: #435487;">
+      <span style="color: #f48fb1;">✦</span>
+      <span id="toastText">เรียบร้อย</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       APPLICATION & FIREBASE LOGIC
+       =================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      collection,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* =========================================================================
+       1. CONSTANTS & SEED DATA (12 Books -> 10 on Shelf 1, 2 on Shelf 2!)
+       ========================================================================= */
+    const BOOKS_PER_SHELF = 10;
+    const TEMPLATE_SYMBOLS = { 1: "✦", 2: "◈", 3: "❖", 4: "✿" };
+    const STEP_LABELS = ["1. รับบรีฟ", "2. วางโครง", "3. เขียนเนื้อหา", "4. จัดเทมเพลต/ส่งงาน"];
+
+    const SPINE_PALETTE = [
+      { key: "#1e2640", label: "กรมท่า" },
+      { key: "#8ea8e6", label: "ฟ้าเพอริวิงเคิล" },
+      { key: "#b794f4", label: "ลาเวนเดอร์" },
+      { key: "#f48fb1", label: "ชมพูกิ๊บ" },
+      { key: "#4a5d8a", label: "ครามหม่น" },
+      { key: "#ebe4d8", label: "ครีมกระดาษ" },
+      { key: "#6d7fa8", label: "เทาฟ้า" },
+      { key: "#353f63", label: "น้ำเงินเข้ม" }
+    ];
+
+    const DEFAULT_SHOP_CONFIG = {
+      ownerUid: null,
+      ownerPinHash: "",
+      coverLogoUrl: "",
+      stepSymbolMode: "default",
+      stepSymbolText: "928",
+      stepSymbolImg: "",
+      tosExtra: "",
+      rates: {
+        1: { label: "T1", price: "xxx ฿", wordCount: "เฉลี่ย ~700 คำ", desc: "กรณีไม่ต้องการรับเทมเพลต จะได้รับแค่ไฟล์ .doc", previewImg: "" },
+        2: { label: "T2", price: "xxx ฿", wordCount: "เฉลี่ย ~700 คำ", desc: "ได้รับรูปตามตัวอย่างและไฟล์ .doc (มีการปรับสีจนเพี้ยนนิดหน่อย)", previewImg: "" },
+        3: { label: "T3", price: "xxx ฿", wordCount: "เฉลี่ย ~500 คำ", desc: "บังคับเฉพาะมีรูปเต็มตัว ข้อมูลบางส่วนจะไม่ได้ถูกใส่เข้าเต็มจำนวน แต่ใน .doc ยังได้เต็มจำนวนเท่าเดิม", previewImg: "" },
+        4: { label: "T4", price: "xxx ฿ (+30)", wordCount: "เฉลี่ย ~1,200 คำ", desc: "หากเนื้อหามากพอสามารถขอให้ใส่ได้ (ส่วนใหญ่ได้ประมาณ 1 หน้ากว่า ๆ) กรณีต้องการรับบวกเพิ่ม 30 บาทและแจ้งในบรีฟได้เลยค่ะ", previewImg: "" }
+      },
+      contacts: {
+        fb1Name: "928 (ช่องทางหลัก)",
+        fb1Url: "https://facebook.com/",
+        fb2Name: "928 Studio (ช่องทางสำรอง)",
+        fb2Url: "https://facebook.com/",
+        discord: "928_writer",
+        email: "writer928@example.com"
+      }
+    };
+
+    /* 12 Seed Books: Shelf 1 (1–10) & Shelf 2 (11–12) */
+    const SEED_QUEUES = [
+      { id: "seed-1",  client: "คุณ A (OC: Lumi)",  template: 2, color: "#1e2640", font: "Anuphan",       completedSteps: 2, height: 174, order: 0 },
+      { id: "seed-2",  client: "คุณ B (OC: Ren)",   template: 3, color: "#8ea8e6", font: "Prompt",        completedSteps: 1, height: 160, order: 1 },
+      { id: "seed-3",  client: "คุณ C (OC: Vesper)",template: 4, color: "#b794f4", font: "Charm",         completedSteps: 4, height: 182, order: 2 },
+      { id: "seed-4",  client: "คุณ D (OC: Kael)",  template: 1, color: "#ebe4d8", font: "Sarabun",       completedSteps: 3, height: 168, order: 3 },
+      { id: "seed-5",  client: "คุณ E (OC: Mira)",  template: 2, color: "#f48fb1", font: "Mali",          completedSteps: 0, height: 164, order: 4 },
+      { id: "seed-6",  client: "คุณ F (OC: Sora)",  template: 4, color: "#4a5d8a", font: "K2D",           completedSteps: 4, height: 178, order: 5 },
+      { id: "seed-7",  client: "คุณ G (OC: Noel)",  template: 1, color: "#353f63", font: "IBM Plex Mono", completedSteps: 2, height: 158, order: 6 },
+      { id: "seed-8",  client: "คุณ H (OC: Iris)",  template: 3, color: "#8ea8e6", font: "Anuphan",       completedSteps: 3, height: 172, order: 7 },
+      { id: "seed-9",  client: "คุณ I (OC: Theo)",  template: 2, color: "#ebe4d8", font: "Prompt",        completedSteps: 1, height: 162, order: 8 },
+      { id: "seed-10", client: "คุณ J (OC: Yume)",  template: 4, color: "#b794f4", font: "Charm",         completedSteps: 4, height: 180, order: 9 },
+      { id: "seed-11", client: "คุณ K (OC: Ash)",   template: 1, color: "#1e2640", font: "Sarabun",       completedSteps: 1, height: 170, order: 10 },
+      { id: "seed-12", client: "คุณ L (OC: Faye)",  template: 2, color: "#f48fb1", font: "Mali",          completedSteps: 0, height: 164, order: 11 }
+    ];
+
+    const SEED_SAMPLES = [
+      {
+        id: "samp-1",
+        template: 1,
+        type: "text",
+        title: "OC : เซเรน่า (.doc)",
+        excerpt: "เซเรน่าเติบโตขึ้นในเมืองท่าที่หมอกลงจัดเกือบตลอดทั้งปี เธอเป็นคนพูดน้อยแต่สังเกตรายละเอียดรอบตัวได้แม่นยำกว่าใคร...\n\n• อุปนิสัย : สุขุม ใจเย็น และซ่อนความอ่อนโยนไว้ภายใต้ท่าทีเรียบเฉย\n• ปูมหลัง : อดีตผู้ดูแลหอจดหมายเหตุประจำตระกูลที่ออกเดินทางตามหาสมุดบันทึกเล่มที่หายไป",
+        imageUrl: "",
+        createdAt: 1
+      },
+      { id: "samp-2", template: 2, type: "image", title: "T2 — Character Card", excerpt: "", imageUrl: "", createdAt: 2 },
+      { id: "samp-3", template: 3, type: "image", title: "T3 — Fullbody Spread", excerpt: "", imageUrl: "", createdAt: 3 },
+      { id: "samp-4", template: 4, type: "image", title: "T4 — Editorial Dossier", excerpt: "", imageUrl: "", createdAt: 4 }
+    ];
+
+    /* =========================================================================
+       2. RUNTIME STATE
+       ========================================================================= */
+    let app = null, auth = null, db = null;
+    const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+    let firebaseReady = false;
+    let currentUser = null;
+    let isOwnerLoggedIn = false;
+
+    let shopConfig = structuredClone(DEFAULT_SHOP_CONFIG);
+    let queues = structuredClone(SEED_QUEUES);
+    let samples = structuredClone(SEED_SAMPLES);
+    let activePage = "cover";
+    let currentSampleFilter = "all";
+    let selectedBookColor = "#1e2640";
+    let activeModalBookId = null;
+    let draggedBookId = null;
+    let toastTimer = null;
+
+    /* =========================================================================
+       3. UTILITIES
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastEl");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.remove("opacity-0", "translate-y-2");
+      el.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add("opacity-0", "translate-y-2");
+        el.classList.remove("opacity-100", "translate-y-0");
+      }, 2200);
+    }
+
+    function copyTextSafe(text, msg) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(msg || "คัดลอกแล้ว");
+      } catch {
+        showToast("คัดลอกไม่สำเร็จ");
+      }
+    }
+
+    /* Compute legible ink color (light or dark) from any hex spine background */
+    function getContrastInk(hex) {
+      const c = String(hex || "#1e2640").replace("#", "");
+      if (c.length !== 6) return { text: "#fbfcff", sym: "#8ea8e6" };
+      const r = parseInt(c.slice(0, 2), 16);
+      const g = parseInt(c.slice(2, 4), 16);
+      const b = parseInt(c.slice(4, 6), 16);
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return luminance > 0.62
+        ? { text: "#1e2640", sym: "#4c6fd1" }
+        : { text: "#fbfcff", sym: "#f48fb1" };
+    }
+
+    async function hashString(input) {
+      try {
+        const enc = new TextEncoder().encode("928-dossier::" + input);
+        const buf = await crypto.subtle.digest("SHA-256", enc);
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      } catch {
+        return btoa("928::" + input);
+      }
+    }
+
+    function compressImageFile(file, maxWidth = 720, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /* Custom Shop Symbol for Completed Steps (NO generic checkmarks!) */
+    function getCompletedStepEmblemHtml() {
+      if (shopConfig.stepSymbolMode === "image" && shopConfig.stepSymbolImg) {
+        return `<img src="${shopConfig.stepSymbolImg}" alt="928" class="w-full h-full object-cover rounded-full" />`;
+      }
+      if (shopConfig.stepSymbolMode === "text" && shopConfig.stepSymbolText) {
+        return `<span class="font-mono text-[10px] font-bold leading-none tracking-tighter">${escapeHtml(shopConfig.stepSymbolText)}</span>`;
+      }
+      return `<svg class="w-7 h-7" viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="16" r="14" fill="#1e2640" stroke="#c9d8f8" stroke-width="1.5"/>
+        <path d="M16 4.5L17 7L19.5 8L17 9L16 11.5L15 9L12.5 8L15 7L16 4.5Z" fill="#f48fb1"/>
+        <text x="16" y="21.5" text-anchor="middle" fill="#fbfcff" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="700">928</text>
+      </svg>`;
+    }
+
+    function getTemplateMockupSvg(num) {
+      const n = Number(num);
+      if (n === 1) {
+        return `<svg viewBox="0 0 320 180" class="w-full h-full" fill="none">
+          <rect width="320" height="180" fill="#eef3fc"/>
+          <rect x="82" y="16" width="156" height="148" rx="7" fill="#ffffff" stroke="#c9d8f8" stroke-width="1.5"/>
+          <rect x="98" y="34" width="72" height="8" rx="3" fill="#8ea8e6"/>
+          <rect x="98" y="52" width="124" height="4" rx="2" fill="#d9e3f8"/>
+          <rect x="98" y="62" width="116" height="4" rx="2" fill="#d9e3f8"/>
+          <rect x="98" y="90" width="54" height="6" rx="2" fill="#b794f4"/>
+          <rect x="98" y="102" width="124" height="4" rx="2" fill="#d9e3f8"/>
+          <text x="202" y="152" fill="#8ea8e6" font-size="10" font-family="monospace" font-weight="700">.DOC</text>
+        </svg>`;
+      }
+      if (n === 2) {
+        return `<svg viewBox="0 0 320 180" class="w-full h-full" fill="none">
+          <rect width="320" height="180" fill="#f2effc"/>
+          <rect x="78" y="14" width="164" height="152" rx="8" fill="#ffffff" stroke="#ccb7f5" stroke-width="1.5"/>
+          <rect x="88" y="24" width="58" height="132" rx="5" fill="#e5ecfb"/>
+          <circle cx="117" cy="64" r="15" fill="#8ea8e6"/>
+          <path d="M98 118C101 98 108 90 117 90C126 90 133 98 136 118H98Z" fill="#1e2640"/>
+          <rect x="156" y="28" width="70" height="11" rx="3" fill="#f48fb1" fill-opacity="0.58"/>
+          <rect x="156" y="48" width="72" height="4" rx="2" fill="#d6dff5"/>
+        </svg>`;
+      }
+      if (n === 3) {
+        return `<svg viewBox="0 0 320 180" class="w-full h-full" fill="none">
+          <rect width="320" height="180" fill="#1e2640"/>
+          <rect x="34" y="18" width="252" height="144" rx="6" fill="#fbfcff"/>
+          <line x1="160" y1="18" x2="160" y2="162" stroke="#c9d8f8" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <rect x="46" y="30" width="38" height="44" rx="4" fill="#e5ecfb" stroke="#8ea8e6"/>
+          <rect x="92" y="34" width="54" height="6" rx="2" fill="#8ea8e6"/>
+          <rect x="180" y="28" width="86" height="124" rx="6" fill="#edf2fc"/>
+          <circle cx="223" cy="56" r="14" fill="#b794f4"/>
+          <path d="M204 142L211 76H235L242 142H204Z" fill="#1e2640"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 320 180" class="w-full h-full" fill="none">
+        <rect width="320" height="180" fill="#1e2640"/>
+        <rect x="34" y="18" width="252" height="144" rx="6" fill="#fbfcff"/>
+        <line x1="160" y1="18" x2="160" y2="162" stroke="#c9d8f8" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <rect x="46" y="30" width="42" height="58" rx="4" fill="#f4e8fc" stroke="#b794f4"/>
+        <rect x="96" y="32" width="52" height="7" rx="2" fill="#f48fb1" fill-opacity="0.72"/>
+        <rect x="172" y="32" width="98" height="6" rx="2" fill="#8ea8e6"/>
+        <rect x="224" y="104" width="46" height="44" rx="4" fill="#e6effc" stroke="#8ea8e6" transform="rotate(-4 224 104)"/>
+      </svg>`;
+    }
+
+    /* =========================================================================
+       4. FIREBASE INITIALIZATION & FIRESTORE REALTIME SYNC
+       ========================================================================= */
+    function getPublicDocRef(colName, docId) {
+      return doc(db, "artifacts", appId, "public", "data", colName, docId);
+    }
+
+    function getPublicColRef(colName) {
+      return collection(db, "artifacts", appId, "public", "data", colName);
+    }
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === "undefined") {
+          renderAll();
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        firebaseReady = true;
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          if (user && !user.isAnonymous && shopConfig.ownerUid && user.uid === shopConfig.ownerUid) {
+            isOwnerLoggedIn = true;
+          }
+          syncOwnerUI();
+        });
+
+        subscribeFirestore();
+      } catch (err) {
+        console.warn("Standalone preview mode:", err);
+        renderAll();
+      }
+    }
+
+    function subscribeFirestore() {
+      if (!firebaseReady || !auth || !auth.currentUser) return;
+
+      onSnapshot(
+        getPublicDocRef("settings", "shopConfig"),
+        (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            shopConfig = {
+              ...structuredClone(DEFAULT_SHOP_CONFIG),
+              ...data,
+              rates: { ...structuredClone(DEFAULT_SHOP_CONFIG.rates), ...(data.rates || {}) },
+              contacts: { ...structuredClone(DEFAULT_SHOP_CONFIG.contacts), ...(data.contacts || {}) }
+            };
+          }
+          if (currentUser && !currentUser.isAnonymous && shopConfig.ownerUid && currentUser.uid === shopConfig.ownerUid) {
+            isOwnerLoggedIn = true;
+          }
+          syncOwnerUI();
+          renderCover();
+          renderRatesGrid();
+          renderTos();
+          renderContacts();
+          renderAdminSettingsUI();
+        },
+        (err) => console.warn("shopConfig error:", err)
+      );
+
+      onSnapshot(
+        getPublicColRef("queues"),
+        (snap) => {
+          if (snap.empty) {
+            queues = structuredClone(SEED_QUEUES);
+          } else {
+            queues = snap.docs
+              .map((d) => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999));
+          }
+          renderBookcase();
+          renderAdminBookList();
+        },
+        (err) => console.warn("queues error:", err)
+      );
+
+      onSnapshot(
+        getPublicColRef("samples"),
+        (snap) => {
+          if (snap.empty) {
+            samples = structuredClone(SEED_SAMPLES);
+          } else {
+            samples = snap.docs
+              .map((d) => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          }
+          renderSamples();
+          renderAdminSampleList();
+        },
+        (err) => console.warn("samples error:", err)
+      );
+    }
+
+    async function persistShopConfig(patch) {
+      shopConfig = { ...shopConfig, ...patch };
+      renderCover();
+      renderRatesGrid();
+      renderTos();
+      renderContacts();
+      renderAdminSettingsUI();
+      if (firebaseReady && auth && auth.currentUser) {
+        try {
+          await setDoc(getPublicDocRef("settings", "shopConfig"), shopConfig, { merge: true });
+        } catch (err) {
+          console.warn("persistShopConfig error:", err);
+        }
+      }
+    }
+
+    async function ensureQueuesSeededInFirestore() {
+      if (!firebaseReady || !auth || !auth.currentUser) return;
+      const hasSeeds = queues.some((q) => String(q.id).startsWith("seed-"));
+      if (!hasSeeds) return;
+      const snapshotCopy = [...queues];
+      for (let i = 0; i < snapshotCopy.length; i++) {
+        const q = snapshotCopy[i];
+        const { id, ...payload } = q;
+        payload.order = i;
+        const ref = await addDoc(getPublicColRef("queues"), payload);
+        q.id = ref.id;
+      }
+    }
+
+    function syncOwnerUI() {
+      document.getElementById("adminQuickBarBtn").classList.toggle("hidden", !isOwnerLoggedIn);
+      document.getElementById("ownerLockIcon").textContent = isOwnerLoggedIn ? "🔓" : "🔒";
+    }
+
+    /* =========================================================================
+       5. PAGE SWITCHING (CLEAN TAB-BASED NOTEBOOK)
+       ========================================================================= */
+    function switchPage(target) {
+      activePage = target;
+      const stage = document.getElementById("notebookStage");
+      stage.classList.toggle("is-open", target !== "cover");
+
+      document.querySelectorAll(".notebook-page").forEach((p) => {
+        p.classList.toggle("is-active", p.id === `page-${target}`);
+      });
+
+      document.querySelectorAll("[data-page-target]").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.pageTarget === target);
+      });
+    }
+
+    /* =========================================================================
+       6. FRONT-END RENDERING
+       ========================================================================= */
+    function renderAll() {
+      renderCover();
+      renderBookcase();
+      renderRatesGrid();
+      renderSamples();
+      renderTos();
+      renderContacts();
+      renderAdminBookList();
+      renderAdminSampleList();
+      renderAdminSettingsUI();
+    }
+
+    function renderCover() {
+      const img = document.getElementById("customCoverLogoImg");
+      const svg = document.getElementById("defaultCoverLogoSvg");
+      if (shopConfig.coverLogoUrl) {
+        img.src = shopConfig.coverLogoUrl;
+        img.classList.remove("hidden");
+        svg.classList.add("hidden");
+      } else {
+        img.classList.add("hidden");
+        svg.classList.remove("hidden");
+      }
+    }
+
+    /* --- PAGE 2A: 10-BOOKS-PER-SHELF AUTO-CHUNKED BOOKCASE --- */
+    function renderBookcase() {
+      const container = document.getElementById("bookcaseContainer");
+      const query = (document.getElementById("queueSearchInput").value || "").trim().toLowerCase();
+      document.getElementById("clearSearchBtn").classList.toggle("hidden", !query);
+
+      // Chunk queues into shelves of EXACTLY 10 books
+      const shelves = [];
+      for (let i = 0; i < queues.length; i += BOOKS_PER_SHELF) {
+        shelves.push(queues.slice(i, i + BOOKS_PER_SHELF));
+      }
+      if (shelves.length === 0) shelves.push([]);
+
+      container.innerHTML = shelves
+        .map((shelfBooks) => {
+          const spinesHtml = shelfBooks
+            .map((q) => {
+              const sym = TEMPLATE_SYMBOLS[q.template] || "✦";
+              const bg = q.color || "#1e2640";
+              const ink = getContrastInk(bg);
+              const h = Number(q.height) || 170;
+              const font = q.font || "Anuphan";
+              const isMatch = !query || (q.client || "").toLowerCase().includes(query);
+              const isDone = Number(q.completedSteps) >= 4;
+
+              return `
+                <button
+                  type="button"
+                  data-open-book="${escapeHtml(q.id)}"
+                  class="book-spine ${isMatch ? "" : "is-dimmed"}"
+                  style="height: ${h}px; background-color: ${escapeHtml(bg)}; color: ${ink.text};"
+                  title="${escapeHtml(q.client)}"
+                >
+                  <span class="text-[11px] leading-none font-bold" style="color: ${ink.sym};">${sym}</span>
+                  <span class="spine-title" style="font-family: '${escapeHtml(font)}', 'Anuphan', sans-serif;">${escapeHtml(q.client)}</span>
+                  <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${ink.sym}; opacity: ${isDone ? "1" : "0.25"};"></span>
+                </button>
+              `;
+            })
+            .join("");
+
+          return `
+            <div class="shelf-unit">
+              <div class="shelf-books-row no-scrollbar">${spinesHtml}</div>
+              <div class="shelf-plank"></div>
+            </div>
+          `;
+        })
+        .join("");
+
+      container.querySelectorAll("[data-open-book]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const found = queues.find((item) => item.id === btn.dataset.openBook);
+          if (found) openQueueDetailModal(found);
+        });
+      });
+    }
+
+    /* --- BOOK DETAIL POPUP (ONLY Name + 4-Step Stepper + Subtle Admin Controls) --- */
+    function openQueueDetailModal(book) {
+      activeModalBookId = book.id;
+      document.getElementById("modalQueueClientName").textContent = book.client;
+
+      const completed = Math.min(4, Math.max(0, Number(book.completedSteps) || 0));
+
+      const nodesHtml = STEP_LABELS.map((_, idx) => {
+        const stepNum = idx + 1;
+        const isDone = stepNum <= completed;
+        const isCurrent = stepNum === completed + 1 && completed < 4;
+
+        const circleStyle = isDone
+          ? "background-color: #6e95e6; border-color: #6e95e6; color: #ffffff;"
+          : isCurrent
+          ? "background-color: var(--card-bg); border-color: #b794f4; color: #8d6de0;"
+          : "background-color: var(--card-subtle); border-color: var(--border-strong); color: var(--ink-muted);";
+
+        const connector =
+          idx < STEP_LABELS.length - 1
+            ? `<div class="flex-1 h-[2.5px] mx-1.5 rounded-full" style="background-color: ${
+                stepNum < completed ? "#8ea8e6" : "var(--border-soft)"
+              };"></div>`
+            : "";
+
+        return `
+          <div class="flex items-center ${idx < STEP_LABELS.length - 1 ? "flex-1" : ""}">
+            <div class="w-8 h-8 rounded-full border-2 flex items-center justify-center font-mono text-xs font-bold shrink-0 overflow-hidden ${
+              isCurrent ? "step-pulse" : ""
+            }" style="${circleStyle}">
+              ${isDone ? getCompletedStepEmblemHtml() : stepNum}
+            </div>
+            ${connector}
+          </div>
+        `;
+      }).join("");
+
+      const labelsHtml = STEP_LABELS.map((lbl, idx) => {
+        const stepNum = idx + 1;
+        const active = stepNum <= completed + 1;
+        return `<span class="text-[10.5px] leading-snug ${
+          idx === 0 ? "text-left" : idx === 3 ? "text-right" : "text-center"
+        }" style="color: ${active ? "var(--ink-primary)" : "var(--ink-muted)"}; font-weight: ${
+          stepNum === completed + 1 ? "700" : "500"
+        };">${lbl}</span>`;
+      }).join("");
+
+      document.getElementById("modalQueueStepper").innerHTML = `
+        <div class="flex items-center px-1">${nodesHtml}</div>
+        <div class="grid grid-cols-4 gap-1 mt-2.5">${labelsHtml}</div>
+      `;
+
+      // Admin quick controls inside popup
+      const adminBar = document.getElementById("modalAdminQuickBar");
+      adminBar.classList.toggle("hidden", !isOwnerLoggedIn);
+      if (isOwnerLoggedIn) {
+        document.getElementById("modalQuickStepBtns").innerHTML = [0, 1, 2, 3, 4]
+          .map((s) => {
+            const active = completed === s;
+            return `<button type="button" data-modal-step="${s}" class="w-6 h-6 rounded-md font-mono text-[10.5px] font-bold cursor-pointer ${
+              active ? "bg-[#5e81df] text-white" : "border"
+            }" style="${active ? "" : "background-color: var(--card-subtle); border-color: var(--border-strong); color: var(--ink-secondary);"}">${s}</button>`;
+          })
+          .join("");
+
+        document.querySelectorAll("[data-modal-step]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            await setBookStatus(book.id, Number(btn.dataset.modalStep));
+            const updated = queues.find((x) => x.id === book.id);
+            if (updated) openQueueDetailModal(updated);
+          });
+        });
+      }
+
+      const modal = document.getElementById("queueDetailModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    /* --- PAGE 2B: MINIMAL 2x2 / 4-COL RATES GRID --- */
+    function renderRatesGrid() {
+      const grid = document.getElementById("ratesGridEl");
+      const accentBgs = { 1: "var(--hl-blue)", 2: "var(--hl-lavender)", 3: "var(--hl-pink)", 4: "var(--hl-blue)" };
+
+      grid.innerHTML = [1, 2, 3, 4]
+        .map((num) => {
+          const r = (shopConfig.rates && shopConfig.rates[num]) || DEFAULT_SHOP_CONFIG.rates[num];
+          return `
+            <button
+              type="button"
+              data-open-rate="${num}"
+              class="paper-card rounded-2xl p-3 flex flex-col items-center justify-center gap-1.5 transition hover:translate-y-[-3px] active:scale-95 cursor-pointer"
+            >
+              <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-bold" style="background-color: ${accentBgs[num]}; color: var(--ink-primary);">
+                ${TEMPLATE_SYMBOLS[num]}
+              </span>
+              <span class="font-mono text-xs font-bold" style="color: var(--ink-primary);">${escapeHtml(r.label || "T" + num)}</span>
+              <span class="font-mono text-[11px] font-semibold truncate max-w-full" style="color: var(--ink-secondary);">${escapeHtml(r.price)}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      grid.querySelectorAll("[data-open-rate]").forEach((btn) => {
+        btn.addEventListener("click", () => openRateDetailModal(Number(btn.dataset.openRate)));
+      });
+    }
+
+    function openRateDetailModal(num) {
+      const r = (shopConfig.rates && shopConfig.rates[num]) || DEFAULT_SHOP_CONFIG.rates[num];
+      document.getElementById("rateModalPreview").innerHTML = r.previewImg
+        ? `<img src="${r.previewImg}" alt="${escapeHtml(r.label)}" class="w-full h-full object-cover" />`
+        : getTemplateMockupSvg(num);
+      document.getElementById("rateModalTitle").textContent = `${TEMPLATE_SYMBOLS[num]} ${r.label || "T" + num}`;
+      document.getElementById("rateModalPrice").textContent = r.price || "";
+      document.getElementById("rateModalWordBadge").textContent = r.wordCount || "";
+      document.getElementById("rateModalDesc").textContent = r.desc || "";
+
+      const modal = document.getElementById("rateDetailModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    /* --- PAGE 3: SAMPLES GALLERY --- */
+    function renderSamples() {
+      const filtered = samples.filter((s) => currentSampleFilter === "all" || String(s.template) === String(currentSampleFilter));
+
+      document.querySelectorAll(".sample-filter-btn").forEach((btn) => {
+        const active = btn.dataset.sampleFilter === currentSampleFilter;
+        btn.style.backgroundColor = active ? "#1e2640" : "var(--card-bg)";
+        btn.style.color = active ? "#fbfcff" : "var(--ink-secondary)";
+        btn.style.border = active ? "1px solid #1e2640" : "1px solid var(--border-soft)";
+      });
+
+      const grid = document.getElementById("samplesGridEl");
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="paper-card rounded-2xl p-8 text-center text-xs sm:col-span-2" style="color: var(--ink-muted);">ยังไม่มีตัวอย่างในหมวดนี้</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((s) => {
+          const sym = TEMPLATE_SYMBOLS[s.template] || "✦";
+          if (s.type === "text") {
+            return `
+              <button type="button" data-view-sample="${escapeHtml(s.id)}" class="paper-card rounded-2xl p-4 text-left flex flex-col justify-between gap-2.5 transition hover:translate-y-[-2px] cursor-pointer">
+                <div class="space-y-1.5">
+                  <span class="inline-block px-2 py-0.5 rounded-md text-[10.5px] font-bold" style="background-color: var(--hl-blue); color: var(--ink-primary);">${sym} T${s.template}</span>
+                  <h4 class="text-[13px] font-bold" style="color: var(--ink-primary);">${escapeHtml(s.title)}</h4>
+                  <p class="text-[11.5px] leading-relaxed line-clamp-3" style="color: var(--ink-secondary);">${escapeHtml(s.excerpt)}</p>
+                </div>
+                <span class="font-mono text-[10.5px] font-semibold text-[#5e81df]">READ →</span>
+              </button>
+            `;
+          }
+          return `
+            <button type="button" data-view-sample="${escapeHtml(s.id)}" class="paper-card rounded-2xl overflow-hidden text-left flex flex-col transition hover:translate-y-[-2px] cursor-pointer">
+              <div class="aspect-[16/10] w-full overflow-hidden border-b relative" style="border-color: var(--border-soft); background-color: var(--card-subtle);">
+                ${s.imageUrl ? `<img src="${s.imageUrl}" alt="${escapeHtml(s.title)}" class="w-full h-full object-cover" />` : getTemplateMockupSvg(s.template)}
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#1e2640]/80 text-white">${sym} T${s.template}</span>
+              </div>
+              <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <span class="text-[12px] font-bold truncate" style="color: var(--ink-primary);">${escapeHtml(s.title)}</span>
+                <span class="text-xs shrink-0" style="color: var(--ink-muted);">↗</span>
+              </div>
+            </button>
+          `;
+        })
+        .join("");
+
+      grid.querySelectorAll("[data-view-sample]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = samples.find((x) => x.id === btn.dataset.viewSample);
+          if (!item) return;
+          const body = document.getElementById("sampleViewerBody");
+          if (item.type === "text") {
+            body.innerHTML = `
+              <div class="paper-card w-full max-w-[540px] max-h-[75vh] overflow-y-auto rounded-2xl p-6 space-y-3 text-left">
+                <h3 class="font-display text-base font-bold" style="color: var(--ink-primary);">${escapeHtml(item.title)}</h3>
+                <div class="text-[13px] leading-relaxed whitespace-pre-line" style="color: var(--ink-secondary);">${escapeHtml(item.excerpt)}</div>
+              </div>
+            `;
+          } else if (item.imageUrl) {
+            body.innerHTML = `<img src="${item.imageUrl}" alt="${escapeHtml(item.title)}" class="max-h-[78vh] w-auto max-w-full rounded-xl shadow-2xl border border-white/15 object-contain" />`;
+          } else {
+            body.innerHTML = `<div class="w-full max-w-[540px] aspect-[16/9] rounded-xl overflow-hidden shadow-2xl border border-white/15">${getTemplateMockupSvg(item.template)}</div>`;
+          }
+          document.getElementById("sampleViewerCaption").textContent = item.title;
+          const modal = document.getElementById("sampleViewerModal");
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+        });
+      });
+    }
+
+    /* --- PAGE 4: TOS WITH PASTEL MILDLINER HIGHLIGHTERS --- */
+    function renderTos() {
+      const el = document.getElementById("tosContentEl");
+      const extraBlock = shopConfig.tosExtra
+        ? `<div class="paper-card rounded-2xl p-4 space-y-1.5">
+             <h4 class="font-display text-[13.5px] font-bold"><span class="hl-lavender">หมายเหตุเพิ่มเติม</span></h4>
+             <p class="text-[12.5px] whitespace-pre-line" style="color: var(--ink-secondary);">${escapeHtml(shopConfig.tosExtra)}</p>
+           </div>`
+        : "";
+
+      el.innerHTML = `
+        <div class="paper-card rounded-2xl p-4 space-y-1.5">
+          <h4 class="font-display text-[13.5px] font-bold"><span class="hl-blue">การรับงาน &amp; การส่งบรีฟ</span></h4>
+          <ul class="space-y-1 text-[12.5px]" style="color: var(--ink-secondary);">
+            <li>• รับเฉพาะงานเขียนประวัติตัวละคร (OC Profile)</li>
+            <li>• แบบฟอร์มบรีฟส่งให้ทาง <strong>แชทส่วนตัว (DM) เท่านั้น</strong></li>
+            <li>• ไม่รับเนื้อหาเรท 18+ / NSFW หรือความรุนแรงสุดโต่ง</li>
+          </ul>
+        </div>
+
+        <div class="paper-card rounded-2xl p-4 space-y-1.5">
+          <h4 class="font-display text-[13.5px] font-bold"><span class="hl-lavender">เงื่อนไขเทมเพลต &amp; จำนวนคำ</span></h4>
+          <ul class="space-y-1 text-[12.5px]" style="color: var(--ink-secondary);">
+            <li>• <strong>T1 (✦):</strong> เฉลี่ย ~700 คำ — ไฟล์ .doc อย่างเดียว (ไม่รับเทมเพลต)</li>
+            <li>• <strong>T2 (◈):</strong> เฉลี่ย ~700 คำ — รูปตัวอย่าง + ไฟล์ .doc (สีอาจเพี้ยนเล็กน้อย)</li>
+            <li>• <strong>T3 (❖):</strong> เฉลี่ย ~500 คำ — บังคับรูปเต็มตัว ในรูปอาจใส่ไม่ครบแต่ใน .doc ครบเต็มจำนวน</li>
+            <li>• <strong>T4 (✿):</strong> เฉลี่ย ~1,200 คำ — ขอใส่เพิ่มได้ (+30 ฿ แจ้งในบรีฟ) ประมาณ 1 หน้ากว่า ๆ</li>
+          </ul>
+        </div>
+
+        <div class="paper-card rounded-2xl p-4 space-y-1.5">
+          <h4 class="font-display text-[13.5px] font-bold"><span class="hl-pink">การชำระเงิน &amp; ขอบเขตการใช้งาน</span></h4>
+          <ul class="space-y-1 text-[12.5px]" style="color: var(--ink-secondary);">
+            <li>• ชำระเงินเพื่อยืนยันคิวลงชั้นหนังสือ (เริ่มงานแล้วไม่คืนเงิน)</li>
+            <li>• แก้ไขรายละเอียดเนื้อหาได้ฟรี 2 ครั้งหลังส่งดราฟต์</li>
+            <li>• ราคาปกติสำหรับใช้งานส่วนตัว หากเผยแพร่กรุณาให้เครดิต <strong>928</strong> และห้ามนำไปเทรน AI</li>
+          </ul>
+        </div>
+        ${extraBlock}
+      `;
+    }
+
+    /* --- PAGE 5: 4 CONTACT CARDS --- */
+    function renderContacts() {
+      const c = shopConfig.contacts || DEFAULT_SHOP_CONFIG.contacts;
+      const fbIcon = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg>`;
+      const dcIcon = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/></svg>`;
+      const mailIcon = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>`;
+
+      document.getElementById("contactGridEl").innerHTML = `
+        <a href="${escapeHtml(c.fb1Url)}" target="_blank" rel="noopener noreferrer" class="paper-card rounded-2xl p-4 flex items-center justify-between gap-3 transition hover:translate-y-[-2px] group">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: var(--hl-blue); color: var(--ink-primary);">${fbIcon}</span>
+            <div class="min-w-0">
+              <p class="text-[13px] font-bold truncate group-hover:underline" style="color: var(--ink-primary);">Facebook (หลัก)</p>
+              <p class="text-[11.5px] truncate" style="color: var(--ink-secondary);">${escapeHtml(c.fb1Name)}</p>
+            </div>
+          </div>
+          <span class="font-mono text-sm shrink-0" style="color: var(--ink-muted);">↗</span>
+        </a>
+
+        <a href="${escapeHtml(c.fb2Url)}" target="_blank" rel="noopener noreferrer" class="paper-card rounded-2xl p-4 flex items-center justify-between gap-3 transition hover:translate-y-[-2px] group">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: var(--hl-blue); color: var(--ink-primary);">${fbIcon}</span>
+            <div class="min-w-0">
+              <p class="text-[13px] font-bold truncate group-hover:underline" style="color: var(--ink-primary);">Facebook (สำรอง)</p>
+              <p class="text-[11.5px] truncate" style="color: var(--ink-secondary);">${escapeHtml(c.fb2Name)}</p>
+            </div>
+          </div>
+          <span class="font-mono text-sm shrink-0" style="color: var(--ink-muted);">↗</span>
+        </a>
+
+        <button id="copyDiscordCardBtn" type="button" class="paper-card rounded-2xl p-4 flex items-center justify-between gap-3 text-left transition hover:translate-y-[-2px] cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: var(--hl-lavender); color: var(--ink-primary);">${dcIcon}</span>
+            <div class="min-w-0">
+              <p class="text-[13px] font-bold truncate" style="color: var(--ink-primary);">Discord</p>
+              <p class="font-mono text-[11.5px] truncate" style="color: var(--ink-secondary);">${escapeHtml(c.discord)}</p>
+            </div>
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg shrink-0" style="background-color: var(--card-subtle); color: var(--ink-secondary);">คัดลอก</span>
+        </button>
+
+        <div class="paper-card rounded-2xl p-4 flex items-center justify-between gap-2 transition hover:translate-y-[-2px]">
+          <button id="copyEmailCardBtn" type="button" class="flex items-center gap-3 min-w-0 text-left flex-1 cursor-pointer">
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: var(--hl-pink); color: var(--ink-primary);">${mailIcon}</span>
+            <div class="min-w-0">
+              <p class="text-[13px] font-bold truncate" style="color: var(--ink-primary);">Email</p>
+              <p class="font-mono text-[11.5px] truncate" style="color: var(--ink-secondary);">${escapeHtml(c.email)}</p>
+            </div>
+          </button>
+          <a href="mailto:${escapeHtml(c.email)}" class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-xs font-mono" style="background-color: var(--card-subtle); color: var(--ink-secondary);" title="ส่งอีเมล">↗</a>
+        </div>
+      `;
+
+      document.getElementById("copyDiscordCardBtn").addEventListener("click", () => copyTextSafe(c.discord, "คัดลอกชื่อ Discord แล้ว"));
+      document.getElementById("copyEmailCardBtn").addEventListener("click", () => copyTextSafe(c.email, "คัดลอกอีเมลแล้ว"));
+    }
+
+    /* =========================================================================
+       7. ADMIN BACKEND — BOOKSHELF MANAGER (GROUPED BY 10-BOOK SHELVES)
+       ========================================================================= */
+    function renderColorSwatches() {
+      const wrap = document.getElementById("bookColorSwatches");
+      wrap.innerHTML = SPINE_PALETTE.map((pal) => {
+        const active = pal.key.toLowerCase() === selectedBookColor.toLowerCase();
+        return `<button type="button" data-color-hex="${pal.key}" title="${pal.label}" class="w-6 h-6 rounded-full border-2 transition cursor-pointer ${
+          active ? "scale-110 ring-2 ring-[#8ea8e6]" : "opacity-85 hover:opacity-100"
+        }" style="background-color: ${pal.key}; border-color: #ffffff;"></button>`;
+      }).join("");
+
+      wrap.querySelectorAll("[data-color-hex]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedBookColor = btn.dataset.colorHex;
+          document.getElementById("adminCustomColor").value = selectedBookColor;
+          renderColorSwatches();
+        });
+      });
+    }
+
+    function resetBookForm() {
+      document.getElementById("editingBookId").value = "";
+      document.getElementById("adminBookName").value = "";
+      document.getElementById("adminBookTemplate").value = "1";
+      document.getElementById("adminBookFont").value = "Anuphan";
+      document.getElementById("adminBookHeight").value = "170";
+      document.getElementById("adminBookStatus").value = "0";
+      selectedBookColor = "#1e2640";
+      document.getElementById("adminCustomColor").value = selectedBookColor;
+      renderColorSwatches();
+      document.getElementById("bookFormHeading").textContent = "＋ เพิ่มหนังสือใหม่ขึ้นชั้น";
+      document.getElementById("bookFormSubmitBtn").textContent = "เพิ่มหนังสือลงชั้น";
+      document.getElementById("cancelEditBookBtn").classList.add("hidden");
+    }
+
+    function loadBookIntoForm(book) {
+      document.getElementById("editingBookId").value = book.id;
+      document.getElementById("adminBookName").value = book.client || "";
+      document.getElementById("adminBookTemplate").value = String(book.template || 1);
+      document.getElementById("adminBookFont").value = book.font || "Anuphan";
+      document.getElementById("adminBookHeight").value = String(book.height || 170);
+      document.getElementById("adminBookStatus").value = String(book.completedSteps || 0);
+      selectedBookColor = book.color || "#1e2640";
+      document.getElementById("adminCustomColor").value = selectedBookColor;
+      renderColorSwatches();
+      document.getElementById("bookFormHeading").textContent = "✏️ แก้ไขข้อมูลหนังสือ";
+      document.getElementById("bookFormSubmitBtn").textContent = "บันทึกการเปลี่ยนแปลง";
+      document.getElementById("cancelEditBookBtn").classList.remove("hidden");
+      document.getElementById("adminBookName").focus();
+    }
+
+    function renderAdminBookList() {
+      const list = document.getElementById("adminBookListEl");
+      if (!list) return;
+      document.getElementById("adminBookCount").textContent = `${queues.length} เล่ม`;
+
+      const shelfGroups = [];
+      for (let i = 0; i < queues.length; i += BOOKS_PER_SHELF) {
+        shelfGroups.push({
+          shelfNum: Math.floor(i / BOOKS_PER_SHELF) + 1,
+          startIdx: i,
+          items: queues.slice(i, i + BOOKS_PER_SHELF)
+        });
+      }
+
+      list.innerHTML = shelfGroups
+        .map((group) => {
+          const rowsHtml = group.items
+            .map((q, offset) => {
+              const globalIdx = group.startIdx + offset;
+              const sym = TEMPLATE_SYMBOLS[q.template] || "✦";
+              const stepBtns = [0, 1, 2, 3, 4]
+                .map((s) => {
+                  const active = Number(q.completedSteps) === s;
+                  return `<button type="button" data-quick-step="${s}" data-book-id="${escapeHtml(q.id)}" class="w-6 h-6 rounded-md font-mono text-[10.5px] font-bold transition cursor-pointer ${
+                    active ? "bg-[#5e81df] text-white" : "border"
+                  }" style="${active ? "" : "background-color: var(--card-bg); border-color: var(--border-strong); color: var(--ink-secondary);"}">${s}</button>`;
+                })
+                .join("");
+
+              return `
+                <div class="admin-book-row paper-subtle rounded-xl p-2.5 space-y-2 transition" draggable="true" data-drag-id="${escapeHtml(q.id)}">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="cursor-grab text-xs select-none" style="color: var(--ink-muted);" title="ลากสลับตำแหน่ง">⋮⋮</span>
+                      <span class="w-3.5 h-6 rounded-xs shrink-0 border border-white/25" style="background-color: ${escapeHtml(q.color || "#1e2640")};"></span>
+                      <p class="text-xs font-bold truncate" style="color: var(--ink-primary); font-family: '${escapeHtml(q.font || "Anuphan")}', sans-serif;">
+                        <span class="font-mono text-[10px] mr-1" style="color: var(--ink-muted);">#${globalIdx + 1}</span>${sym} ${escapeHtml(q.client)}
+                      </p>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" data-move-left="${globalIdx}" ${globalIdx === 0 ? "disabled" : ""} class="w-6 h-6 rounded-md text-[11px] font-bold border disabled:opacity-30 cursor-pointer" style="background-color: var(--card-bg); border-color: var(--border-strong); color: var(--ink-primary);" title="ย้ายซ้าย">◀</button>
+                      <button type="button" data-move-right="${globalIdx}" ${globalIdx === queues.length - 1 ? "disabled" : ""} class="w-6 h-6 rounded-md text-[11px] font-bold border disabled:opacity-30 cursor-pointer" style="background-color: var(--card-bg); border-color: var(--border-strong); color: var(--ink-primary);" title="ย้ายขวา">▶</button>
+                      <button type="button" data-edit-book="${escapeHtml(q.id)}" class="px-2 h-6 rounded-md text-[10.5px] font-semibold bg-[#8ea8e6]/25 text-[#3b5ab0] dark:text-[#c9d8f8] cursor-pointer">แก้</button>
+                      <button type="button" data-del-book="${escapeHtml(q.id)}" class="px-2 h-6 rounded-md text-[10.5px] font-semibold bg-rose-500/15 text-rose-500 cursor-pointer">ลบ</button>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pl-5">
+                    <span class="text-[10.5px]" style="color: var(--ink-muted);">สถานะ (0–4):</span>
+                    <div class="flex items-center gap-1">${stepBtns}</div>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          return `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between px-1">
+                <span class="text-[11px] font-bold" style="color: var(--ink-secondary);">🪵 ชั้นที่ ${group.shelfNum} (เล่ม ${group.startIdx + 1}–${group.startIdx + group.items.length})</span>
+                <span class="font-mono text-[10px]" style="color: var(--ink-muted);">${group.items.length}/${BOOKS_PER_SHELF}</span>
+              </div>
+              <div class="space-y-2">${rowsHtml}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      list.querySelectorAll("[data-move-left]").forEach((btn) => {
+        btn.addEventListener("click", () => reorderBook(Number(btn.dataset.moveLeft), Number(btn.dataset.moveLeft) - 1));
+      });
+      list.querySelectorAll("[data-move-right]").forEach((btn) => {
+        btn.addEventListener("click", () => reorderBook(Number(btn.dataset.moveRight), Number(btn.dataset.moveRight) + 1));
+      });
+      list.querySelectorAll("[data-edit-book]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const found = queues.find((x) => x.id === btn.dataset.editBook);
+          if (found) loadBookIntoForm(found);
+        });
+      });
+      list.querySelectorAll("[data-del-book]").forEach((btn) => {
+        btn.addEventListener("click", () => removeBook(btn.dataset.delBook));
+      });
+      list.querySelectorAll("[data-quick-step]").forEach((btn) => {
+        btn.addEventListener("click", () => setBookStatus(btn.dataset.bookId, Number(btn.dataset.quickStep)));
+      });
+
+      list.querySelectorAll(".admin-book-row").forEach((row) => {
+        row.addEventListener("dragstart", () => {
+          draggedBookId = row.dataset.dragId;
+          row.classList.add("is-dragging");
+        });
+        row.addEventListener("dragend", () => {
+          row.classList.remove("is-dragging");
+          list.querySelectorAll(".admin-book-row").forEach((r) => r.classList.remove("is-drag-over"));
+          draggedBookId = null;
+        });
+        row.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          row.classList.add("is-drag-over");
+        });
+        row.addEventListener("dragleave", () => row.classList.remove("is-drag-over"));
+        row.addEventListener("drop", (e) => {
+          e.preventDefault();
+          row.classList.remove("is-drag-over");
+          const targetId = row.dataset.dragId;
+          if (!draggedBookId || draggedBookId === targetId) return;
+          const fromIdx = queues.findIndex((q) => q.id === draggedBookId);
+          const toIdx = queues.findIndex((q) => q.id === targetId);
+          if (fromIdx !== -1 && toIdx !== -1) reorderBook(fromIdx, toIdx);
+        });
+      });
+    }
+
+    async function reorderBook(fromIdx, toIdx) {
+      if (toIdx < 0 || toIdx >= queues.length || fromIdx === toIdx) return;
+      await ensureQueuesSeededInFirestore();
+      const [moved] = queues.splice(fromIdx, 1);
+      queues.splice(toIdx, 0, moved);
+      queues.forEach((q, i) => { q.order = i; });
+      renderBookcase();
+      renderAdminBookList();
+      showToast("เปลี่ยนตำแหน่งหนังสือแล้ว");
+
+      if (firebaseReady && auth && auth.currentUser) {
+        try {
+          await Promise.all(
+            queues.map((q, i) =>
+              !String(q.id).startsWith("seed-")
+                ? updateDoc(getPublicDocRef("queues", q.id), { order: i })
+                : Promise.resolve()
+            )
+          );
+        } catch (err) {
+          console.warn("reorder error:", err);
+        }
+      }
+    }
+
+    async function setBookStatus(bookId, newStep) {
+      await ensureQueuesSeededInFirestore();
+      const target = queues.find((q) => q.id === bookId);
+      if (!target) return;
+      target.completedSteps = newStep;
+      renderBookcase();
+      renderAdminBookList();
+
+      if (firebaseReady && auth && auth.currentUser && !String(bookId).startsWith("seed-")) {
+        try {
+          await updateDoc(getPublicDocRef("queues", bookId), { completedSteps: newStep });
+        } catch (err) {
+          console.warn("setBookStatus error:", err);
+        }
+      }
+    }
+
+    async function removeBook(bookId) {
+      await ensureQueuesSeededInFirestore();
+      queues = queues.filter((q) => q.id !== bookId);
+      queues.forEach((q, i) => { q.order = i; });
+      renderBookcase();
+      renderAdminBookList();
+      showToast("นำหนังสือออกจากชั้นแล้ว");
+
+      if (firebaseReady && auth && auth.currentUser && !String(bookId).startsWith("seed-")) {
+        try {
+          await deleteDoc(getPublicDocRef("queues", bookId));
+        } catch (err) {
+          console.warn("removeBook error:", err);
+        }
+      }
+    }
+
+    /* =========================================================================
+       8. ADMIN SETTINGS & SAMPLES UI
+       ========================================================================= */
+    function renderAdminSettingsUI() {
+      const ratesWrap = document.getElementById("adminRatesEditorList");
+      ratesWrap.innerHTML = [1, 2, 3, 4]
+        .map((num) => {
+          const r = (shopConfig.rates && shopConfig.rates[num]) || DEFAULT_SHOP_CONFIG.rates[num];
+          return `
+            <div class="paper-subtle rounded-xl p-3 space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-xs">${TEMPLATE_SYMBOLS[num]} T${num}</span>
+                <input data-rate-price="${num}" type="text" value="${escapeHtml(r.price)}" placeholder="ราคา" class="paper-card flex-1 px-2.5 py-1 rounded-lg text-xs" style="color: var(--ink-primary);" />
+                <input data-rate-words="${num}" type="text" value="${escapeHtml(r.wordCount)}" placeholder="จำนวนคำ" class="paper-card flex-1 px-2.5 py-1 rounded-lg text-xs" style="color: var(--ink-primary);" />
+              </div>
+              <textarea data-rate-desc="${num}" rows="2" class="paper-card w-full p-2 rounded-lg text-[11.5px]" style="color: var(--ink-primary);">${escapeHtml(r.desc)}</textarea>
+              <div class="flex items-center justify-between gap-2 text-[10.5px]">
+                <label class="cursor-pointer underline" style="color: var(--ink-secondary);">
+                  อัปโหลดภาพตัวอย่าง T${num}
+                  <input data-rate-img="${num}" type="file" accept="image/*" class="hidden" />
+                </label>
+                ${r.previewImg ? `<button type="button" data-rate-clear-img="${num}" class="text-rose-500 cursor-pointer">ล้างรูป</button>` : ""}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      ratesWrap.querySelectorAll("[data-rate-img]").forEach((input) => {
+        input.addEventListener("change", async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const num = Number(input.dataset.rateImg);
+          const dataUrl = await compressImageFile(file, 760, 0.78);
+          const nextRates = structuredClone(shopConfig.rates);
+          nextRates[num].previewImg = dataUrl;
+          await persistShopConfig({ rates: nextRates });
+          showToast(`อัปเดตรูป T${num} แล้ว`);
+        });
+      });
+
+      ratesWrap.querySelectorAll("[data-rate-clear-img]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const num = Number(btn.dataset.rateClearImg);
+          const nextRates = structuredClone(shopConfig.rates);
+          nextRates[num].previewImg = "";
+          await persistShopConfig({ rates: nextRates });
+          showToast(`ล้างรูป T${num} แล้ว`);
+        });
+      });
+
+      document.querySelectorAll(".sym-mode-btn").forEach((btn) => {
+        const active = btn.dataset.symMode === shopConfig.stepSymbolMode;
+        btn.style.backgroundColor = active ? "#1e2640" : "var(--card-bg)";
+        btn.style.color = active ? "#fbfcff" : "var(--ink-secondary)";
+        btn.style.borderColor = active ? "#1e2640" : "var(--border-strong)";
+      });
+      document.getElementById("symTextBox").classList.toggle("hidden", shopConfig.stepSymbolMode !== "text");
+      document.getElementById("symImgBox").classList.toggle("hidden", shopConfig.stepSymbolMode !== "image");
+      document.getElementById("adminSymTextInput").value = shopConfig.stepSymbolText || "928";
+      document.getElementById("symLivePreview").innerHTML = getCompletedStepEmblemHtml();
+
+      const c = shopConfig.contacts || DEFAULT_SHOP_CONFIG.contacts;
+      document.getElementById("adminFb1Name").value = c.fb1Name || "";
+      document.getElementById("adminFb1Url").value = c.fb1Url || "";
+      document.getElementById("adminFb2Name").value = c.fb2Name || "";
+      document.getElementById("adminFb2Url").value = c.fb2Url || "";
+      document.getElementById("adminDiscordHandle").value = c.discord || "";
+      document.getElementById("adminEmailAddr").value = c.email || "";
+      document.getElementById("adminTosExtraInput").value = shopConfig.tosExtra || "";
+    }
+
+    function renderAdminSampleList() {
+      const el = document.getElementById("adminSampleListEl");
+      if (!el) return;
+      el.innerHTML = samples
+        .map((s) => `
+          <div class="paper-subtle rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-bold truncate" style="color: var(--ink-primary);">${TEMPLATE_SYMBOLS[s.template] || "✦"} ${escapeHtml(s.title)}</p>
+              <p class="text-[10.5px]" style="color: var(--ink-muted);">${s.type === "text" ? "ข้อความตัวอย่าง" : "รูปภาพ"}</p>
+            </div>
+            <button type="button" data-del-sample="${escapeHtml(s.id)}" class="px-2 py-1 rounded-md text-[10.5px] font-semibold bg-rose-500/15 text-rose-500 cursor-pointer shrink-0">ลบ</button>
+          </div>
+        `)
+        .join("");
+
+      el.querySelectorAll("[data-del-sample]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.delSample;
+          samples = samples.filter((x) => x.id !== id);
+          renderSamples();
+          renderAdminSampleList();
+          showToast("ลบตัวอย่างงานแล้ว");
+          if (firebaseReady && auth && auth.currentUser && !String(id).startsWith("samp-")) {
+            try { await deleteDoc(getPublicDocRef("samples", id)); } catch {}
+          }
+        });
+      });
+    }
+
+    function openAdminDrawer(initialTab = "bookshelf") {
+      const backdrop = document.getElementById("adminDrawerBackdrop");
+      backdrop.classList.remove("hidden");
+      backdrop.classList.add("flex");
+      switchAdminTab(initialTab);
+      renderAdminBookList();
+      renderAdminSampleList();
+      renderAdminSettingsUI();
+    }
+
+    function closeAdminDrawer() {
+      const backdrop = document.getElementById("adminDrawerBackdrop");
+      backdrop.classList.add("hidden");
+      backdrop.classList.remove("flex");
+    }
+
+    function switchAdminTab(tab) {
+      document.querySelectorAll(".admin-tab-btn").forEach((b) => {
+        const active = b.dataset.adminTab === tab;
+        b.className = active
+          ? "admin-tab-btn py-2 rounded-lg cursor-pointer bg-[#1e2640] text-white"
+          : "admin-tab-btn py-2 rounded-lg cursor-pointer";
+        b.style.color = active ? "#ffffff" : "var(--ink-secondary)";
+      });
+      document.querySelectorAll(".admin-panel").forEach((p) => p.classList.add("hidden"));
+      document.getElementById(`adminPanel-${tab}`).classList.remove("hidden");
+    }
+
+    /* =========================================================================
+       9. EVENT WIRING & BOOTSTRAP
+       ========================================================================= */
+    document.addEventListener("DOMContentLoaded", () => {
+      // Theme Toggle
+      const html = document.documentElement;
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        const next = html.getAttribute("data-theme") === "light" ? "dark" : "light";
+        html.setAttribute("data-theme", next);
+        document.getElementById("themeIcon").textContent = next === "light" ? "☀️" : "🌙";
+      });
+
+      // Sticky Index Tabs & Cover Click
+      document.querySelectorAll("[data-page-target]").forEach((btn) => {
+        btn.addEventListener("click", () => switchPage(btn.dataset.pageTarget));
+      });
+      document.getElementById("coverEnterBtn").addEventListener("click", () => switchPage("queue"));
+
+      // Queue Search
+      const searchInput = document.getElementById("queueSearchInput");
+      searchInput.addEventListener("input", renderBookcase);
+      document.getElementById("clearSearchBtn").addEventListener("click", () => {
+        searchInput.value = "";
+        renderBookcase();
+        searchInput.focus();
+      });
+
+      // Sample Filters
+      document.querySelectorAll(".sample-filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentSampleFilter = btn.dataset.sampleFilter;
+          renderSamples();
+        });
+      });
+
+      // Modal Close Handlers + ESC key
+      const bindModalClose = (modalId, closeBtnId) => {
+        const m = document.getElementById(modalId);
+        const closeFn = () => { m.classList.add("hidden"); m.classList.remove("flex"); };
+        document.getElementById(closeBtnId).addEventListener("click", closeFn);
+        m.addEventListener("click", (e) => { if (e.target === m) closeFn(); });
+        return closeFn;
+      };
+      const closeQueueModal = bindModalClose("queueDetailModal", "closeQueueDetailBtn");
+      const closeRateModal = bindModalClose("rateDetailModal", "closeRateDetailBtn");
+      const closeSampleModal = bindModalClose("sampleViewerModal", "closeSampleViewerBtn");
+      const closeAuthModal = bindModalClose("ownerAuthModal", "closeAuthModalBtn");
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeQueueModal();
+          closeRateModal();
+          closeSampleModal();
+          closeAuthModal();
+          closeAdminDrawer();
+        }
+      });
+
+      // Modal Admin Quick Controls
+      document.getElementById("modalMoveLeftBtn").addEventListener("click", async () => {
+        const idx = queues.findIndex((q) => q.id === activeModalBookId);
+        if (idx > 0) await reorderBook(idx, idx - 1);
+      });
+      document.getElementById("modalMoveRightBtn").addEventListener("click", async () => {
+        const idx = queues.findIndex((q) => q.id === activeModalBookId);
+        if (idx !== -1 && idx < queues.length - 1) await reorderBook(idx, idx + 1);
+      });
+      document.getElementById("modalQuickEditBtn").addEventListener("click", () => {
+        const found = queues.find((q) => q.id === activeModalBookId);
+        closeQueueModal();
+        if (found) {
+          openAdminDrawer("bookshelf");
+          loadBookIntoForm(found);
+        }
+      });
+      document.getElementById("modalQuickDeleteBtn").addEventListener("click", async () => {
+        if (!activeModalBookId) return;
+        const idToDel = activeModalBookId;
+        closeQueueModal();
+        await removeBook(idToDel);
+      });
+
+      // Owner Auth Modal
+      function openAuthModal() {
+        const isFirstTimePin = !shopConfig.ownerPinHash;
+        document.getElementById("pinSetupNotice").classList.toggle("hidden", !isFirstTimePin);
+        document.getElementById("pinInputLabel").textContent = isFirstTimePin ? "ตั้งรหัสผ่านเจ้าของร้านครั้งแรก" : "รหัสผ่านเจ้าของร้าน";
+        document.getElementById("pinSubmitBtn").textContent = isFirstTimePin ? "ตั้งรหัสผ่านและเข้าหลังบ้าน" : "เข้าสู่ระบบ";
+        document.getElementById("pinAuthError").classList.add("hidden");
+        document.getElementById("emailAuthError").classList.add("hidden");
+        document.getElementById("ownerPinInput").value = "";
+
+        const m = document.getElementById("ownerAuthModal");
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+      }
+
+      document.getElementById("ownerLockBtn").addEventListener("click", () => {
+        if (isOwnerLoggedIn) openAdminDrawer("bookshelf");
+        else openAuthModal();
+      });
+      document.getElementById("adminQuickBarBtn").addEventListener("click", () => openAdminDrawer("bookshelf"));
+
+      const pinMethodBtn = document.getElementById("authMethodPinBtn");
+      const emailMethodBtn = document.getElementById("authMethodEmailBtn");
+      pinMethodBtn.addEventListener("click", () => {
+        pinMethodBtn.className = "py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-[#1e2640] text-white";
+        emailMethodBtn.className = "py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer";
+        emailMethodBtn.style.color = "var(--ink-secondary)";
+        document.getElementById("pinAuthForm").classList.remove("hidden");
+        document.getElementById("emailAuthForm").classList.add("hidden");
+      });
+      emailMethodBtn.addEventListener("click", () => {
+        emailMethodBtn.className = "py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-[#1e2640] text-white";
+        pinMethodBtn.className = "py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer";
+        pinMethodBtn.style.color = "var(--ink-secondary)";
+        document.getElementById("emailAuthForm").classList.remove("hidden");
+        document.getElementById("pinAuthForm").classList.add("hidden");
+      });
+
+      document.getElementById("pinAuthForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const pin = document.getElementById("ownerPinInput").value.trim();
+        const errEl = document.getElementById("pinAuthError");
+        errEl.classList.add("hidden");
+
+        const hashed = await hashString(pin);
+        if (!shopConfig.ownerPinHash) {
+          await persistShopConfig({ ownerPinHash: hashed });
+          isOwnerLoggedIn = true;
+          syncOwnerUI();
+          closeAuthModal();
+          showToast("ตั้งรหัสเจ้าของร้าน 928 แล้ว");
+          openAdminDrawer("bookshelf");
+        } else if (hashed === shopConfig.ownerPinHash) {
+          isOwnerLoggedIn = true;
+          syncOwnerUI();
+          closeAuthModal();
+          showToast("เข้าสู่ระบบเจ้าของร้านแล้ว");
+          openAdminDrawer("bookshelf");
+        } else {
+          errEl.textContent = "รหัสผ่านไม่ถูกต้องค่ะ";
+          errEl.classList.remove("hidden");
+        }
+      });
+
+      document.getElementById("emailAuthForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("authEmailInput").value.trim();
+        const pass = document.getElementById("authPasswordInput").value;
+        const mode = document.querySelector('input[name="emailMode"]:checked').value;
+        const errEl = document.getElementById("emailAuthError");
+        errEl.classList.add("hidden");
+
+        if (!firebaseReady || !auth) {
+          errEl.textContent = "ยังไม่ได้เชื่อม Firebase — ใช้แท็บ รหัสผ่าน / PIN ได้ทันทีค่ะ";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        try {
+          if (mode === "setup") {
+            if (shopConfig.ownerUid) {
+              errEl.textContent = "มีบัญชีเจ้าของร้านอยู่แล้ว กรุณาเลือก เข้าสู่ระบบ ค่ะ";
+              errEl.classList.remove("hidden");
+              return;
+            }
+            const cred = await createUserWithEmailAndPassword(auth, email, pass);
+            await persistShopConfig({ ownerUid: cred.user.uid });
+            isOwnerLoggedIn = true;
+            syncOwnerUI();
+            closeAuthModal();
+            openAdminDrawer("bookshelf");
+            showToast("ลงทะเบียนเจ้าของร้านแล้ว");
+          } else {
+            const cred = await signInWithEmailAndPassword(auth, email, pass);
+            if (shopConfig.ownerUid && cred.user.uid !== shopConfig.ownerUid) {
+              await signOut(auth);
+              await signInAnonymously(auth);
+              errEl.textContent = "บัญชีนี้ไม่มีสิทธิ์เจ้าของร้านค่ะ";
+              errEl.classList.remove("hidden");
+              return;
+            }
+            if (!shopConfig.ownerUid) await persistShopConfig({ ownerUid: cred.user.uid });
+            isOwnerLoggedIn = true;
+            syncOwnerUI();
+            closeAuthModal();
+            openAdminDrawer("bookshelf");
+            showToast("เข้าสู่ระบบแล้ว");
+          }
+        } catch (err) {
+          errEl.textContent = err.code === "auth/operation-not-allowed"
+            ? "โหมดอีเมลยังไม่เปิดในโปรเจกต์นี้ ใช้แท็บ รหัสผ่าน / PIN แทนได้ค่ะ"
+            : "เข้าสู่ระบบไม่สำเร็จ: " + (err.code || err.message);
+          errEl.classList.remove("hidden");
+        }
+      });
+
+      // Admin Drawer Controls
+      document.getElementById("closeAdminDrawerBtn").addEventListener("click", closeAdminDrawer);
+      document.getElementById("adminDrawerBackdrop").addEventListener("click", (e) => {
+        if (e.target.id === "adminDrawerBackdrop") closeAdminDrawer();
+      });
+      document.getElementById("ownerLogoutBtn").addEventListener("click", async () => {
+        isOwnerLoggedIn = false;
+        if (firebaseReady && auth && currentUser && !currentUser.isAnonymous) {
+          await signOut(auth);
+          await signInAnonymously(auth);
+        }
+        syncOwnerUI();
+        closeAdminDrawer();
+        showToast("ออกจากระบบแล้ว");
+      });
+      document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchAdminTab(btn.dataset.adminTab));
+      });
+
+      // Book Form: Color Picker, Add & Edit
+      renderColorSwatches();
+      document.getElementById("adminCustomColor").addEventListener("input", (e) => {
+        selectedBookColor = e.target.value;
+        renderColorSwatches();
+      });
+      document.getElementById("cancelEditBookBtn").addEventListener("click", resetBookForm);
+
+      document.getElementById("adminBookForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await ensureQueuesSeededInFirestore();
+
+        const editId = document.getElementById("editingBookId").value;
+        const payload = {
+          client: document.getElementById("adminBookName").value.trim(),
+          template: Number(document.getElementById("adminBookTemplate").value),
+          font: document.getElementById("adminBookFont").value,
+          color: selectedBookColor,
+          height: Number(document.getElementById("adminBookHeight").value) || 170,
+          completedSteps: Number(document.getElementById("adminBookStatus").value)
+        };
+
+        if (editId) {
+          const idx = queues.findIndex((q) => q.id === editId);
+          if (idx !== -1) {
+            queues[idx] = { ...queues[idx], ...payload };
+            renderBookcase();
+            renderAdminBookList();
+            if (firebaseReady && auth && auth.currentUser && !String(editId).startsWith("seed-")) {
+              await updateDoc(getPublicDocRef("queues", editId), payload);
+            }
+          }
+          showToast("บันทึกการแก้ไขหนังสือแล้ว");
+        } else {
+          payload.order = queues.length;
+          if (firebaseReady && auth && auth.currentUser) {
+            await addDoc(getPublicColRef("queues"), payload);
+          } else {
+            queues.push({ id: "book-" + Date.now(), ...payload });
+            renderBookcase();
+            renderAdminBookList();
+          }
+          showToast("เพิ่มหนังสือขึ้นชั้นแล้ว");
+        }
+        resetBookForm();
+      });
+
+      // Save All Rates
+      document.getElementById("saveAllRatesBtn").addEventListener("click", async () => {
+        const nextRates = structuredClone(shopConfig.rates);
+        [1, 2, 3, 4].forEach((num) => {
+          nextRates[num].price = document.querySelector(`[data-rate-price="${num}"]`).value.trim();
+          nextRates[num].wordCount = document.querySelector(`[data-rate-words="${num}"]`).value.trim();
+          nextRates[num].desc = document.querySelector(`[data-rate-desc="${num}"]`).value.trim();
+        });
+        await persistShopConfig({ rates: nextRates });
+        showToast("บันทึกเรทราคาแล้ว");
+      });
+
+      // Add Work Sample
+      document.getElementById("adminSType").addEventListener("change", (e) => {
+        const isText = e.target.value === "text";
+        document.getElementById("adminSTextWrap").classList.toggle("hidden", !isText);
+        document.getElementById("adminSImageWrap").classList.toggle("hidden", isText);
+      });
+
+      document.getElementById("adminAddSampleForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const type = document.getElementById("adminSType").value;
+        let imageUrl = "";
+        if (type === "image") {
+          const file = document.getElementById("adminSFileInput").files[0];
+          if (file) imageUrl = await compressImageFile(file, 800, 0.78);
+        }
+        const newSample = {
+          title: document.getElementById("adminSTitle").value.trim(),
+          template: Number(document.getElementById("adminSTemplate").value),
+          type,
+          excerpt: type === "text" ? document.getElementById("adminSExcerpt").value.trim() : "",
+          imageUrl,
+          createdAt: Date.now()
+        };
+        if (firebaseReady && auth && auth.currentUser) {
+          await addDoc(getPublicColRef("samples"), newSample);
+        } else {
+          samples.unshift({ id: "sample-" + Date.now(), ...newSample });
+          renderSamples();
+          renderAdminSampleList();
+        }
+        e.target.reset();
+        showToast("เพิ่มตัวอย่างงานแล้ว");
+      });
+
+      // Branding & Settings
+      document.getElementById("adminCoverLogoInput").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const dataUrl = await compressImageFile(file, 440, 0.82);
+        await persistShopConfig({ coverLogoUrl: dataUrl });
+        showToast("อัปเดตโลโก้หน้าปกแล้ว");
+      });
+
+      document.getElementById("resetCoverLogoBtn").addEventListener("click", async () => {
+        await persistShopConfig({ coverLogoUrl: "" });
+        showToast("ใช้ตรา 928 เริ่มต้นแล้ว");
+      });
+
+      document.querySelectorAll(".sym-mode-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          await persistShopConfig({ stepSymbolMode: btn.dataset.symMode });
+          showToast("เปลี่ยนรูปแบบสัญลักษณ์แล้ว");
+        });
+      });
+
+      document.getElementById("saveSymTextBtn").addEventListener("click", async () => {
+        const val = document.getElementById("adminSymTextInput").value.trim() || "928";
+        await persistShopConfig({ stepSymbolMode: "text", stepSymbolText: val });
+        showToast("บันทึกสัญลักษณ์แล้ว");
+      });
+
+      document.getElementById("adminSymFileInput").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const dataUrl = await compressImageFile(file, 128, 0.86);
+        await persistShopConfig({ stepSymbolMode: "image", stepSymbolImg: dataUrl });
+        showToast("อัปโหลดไอคอนสัญลักษณ์แล้ว");
+      });
+
+      document.getElementById("adminContactForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await persistShopConfig({
+          contacts: {
+            fb1Name: document.getElementById("adminFb1Name").value.trim(),
+            fb1Url: document.getElementById("adminFb1Url").value.trim(),
+            fb2Name: document.getElementById("adminFb2Name").value.trim(),
+            fb2Url: document.getElementById("adminFb2Url").value.trim(),
+            discord: document.getElementById("adminDiscordHandle").value.trim(),
+            email: document.getElementById("adminEmailAddr").value.trim()
+          }
+        });
+        showToast("บันทึกช่องทางติดต่อแล้ว");
+      });
+
+      document.getElementById("adminTosForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await persistShopConfig({ tosExtra: document.getElementById("adminTosExtraInput").value.trim() });
+        showToast("บันทึกหมายเหตุข้อตกลงแล้ว");
+      });
+
+      document.getElementById("changePinForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const newPin = document.getElementById("newOwnerPinInput").value.trim();
+        const hashed = await hashString(newPin);
+        await persistShopConfig({ ownerPinHash: hashed });
+        e.target.reset();
+        showToast("เปลี่ยนรหัสเจ้าของร้านแล้ว");
+      });
+
+      // Boot
+      renderAll();
+      switchPage("cover");
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
